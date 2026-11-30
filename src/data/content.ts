@@ -192,7 +192,7 @@ export const intro = {
 // Since Nov 7 the list is drawn as two lines of light (StartPanel.astro), each starting at the
 // place the rest grew from: the AI Simply line (window) and the Wisers line (cool). Every step is a
 // stop on one of them. Only sourced links put a step on a line: the club grew out of AI Simply
-// (mission.lead; aisimply.co About, "AI Simply also led to the Civic AI Club"), Civic Exchange
+// (aisimply.co About, "AI Simply also led to the Civic AI Club"), Civic Exchange
 // started as an AI Simply client (its step), and OurCityHealth started at Wisers (wisers.summers
 // 2024, "which is where the OurCityHealth idea started").
 export type OriginLine = 'ais' | 'wisers';
@@ -201,8 +201,8 @@ export type OriginStep = Line & { when: string; line: OriginLine };
 export const mission = {
   heading: 'Where it started',
   lead: {
-    text: "AI Simply started in 2024 with one automation for a children's charity in Hong Kong where I used to volunteer as an English tutor. By 2025, more organizations were asking than I could help alone, which is how the Civic AI Club started.",
-    source: 'Cayden, Nov 5 2026 (aisimply.co How it started; Brown draft, Oct 18: tutored English there; UC PIQ 1 draft, Nov 3)',
+    text: "I've always loved tech for what it can do for people. As a kid I volunteered at a children's charity in Hong Kong, teaching English through magic. Later I built them an automation. That started AI Simply, which led to the Civic AI Club. I've been hooked on building ever since, one project after another.",
+    source: 'Cayden, Nov 20 2026 (volunteering there as a kid, teaching English through magic; tech to help people; AI Simply connected to the club; a love of building that led to many projects), smoothed by Claude; the automation: aisimply.co How it started; AI Simply to the club: aisimply.co About',
   } satisfies Line,
   steps: [
     {
@@ -227,7 +227,7 @@ export const mission = {
     {
       when: 'Fall 2025',
       text: 'Founded the Civic AI Club at Pomfret',
-      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); on the AI Simply line: mission.lead',
+      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); on the AI Simply line: aisimply.co About',
       line: 'ais',
     },
     {

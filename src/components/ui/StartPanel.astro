@@ -122,12 +122,20 @@ const rail = (line: OriginLine, i: number) => {
     text-wrap: pretty;
   }
 
-  /* The rows carry their own padding instead of a gap, so the rails run on unbroken from row to
-     row; the margins take the first and last row's outer padding back. */
+  /* The rows carry their own padding (--row-pad) instead of a gap, so the rails run on unbroken
+     from row to row; the margins take the first and last row's outer padding back. Side by side
+     the padding is 6px, not 8, so the longer opening (Nov 20) still leaves the panel inside a
+     1280 x 720 screen and Where it started one screen with ?snapshot at 1440 x 900. */
   .start__map {
+    --row-pad: var(--space-2);
     position: relative;
-    margin-top: calc(var(--space-4) - var(--space-2));
-    margin-bottom: calc(var(--space-2) * -1);
+    margin-top: calc(var(--space-4) - var(--row-pad));
+    margin-bottom: calc(var(--row-pad) * -1);
+  }
+  @media (--short), (--wide) {
+    .start__map {
+      --row-pad: 6px;
+    }
   }
   .start__steps {
     display: grid;
@@ -135,7 +143,7 @@ const rail = (line: OriginLine, i: number) => {
   /* Stack: the date above its line, right of the rails. --node-y is where the stop sits: the
      middle of the row's first line (the date's here, the line's side by side). */
   .start__step {
-    --node-y: calc(var(--space-2) + var(--fs-small) * 0.75);
+    --node-y: calc(var(--row-pad) + var(--fs-small) * 0.75);
     --t0: calc(var(--row) * var(--step));
     position: relative;
     isolation: isolate;
@@ -146,12 +154,12 @@ const rail = (line: OriginLine, i: number) => {
       'rails text';
     column-gap: var(--space-3);
     row-gap: var(--space-1);
-    padding-block: var(--space-2);
+    padding-block: var(--row-pad);
   }
   /* Side by side: rails, date and line in three columns ("November 2024" is the longest date). */
   @media (--short), (--wide) {
     .start__step {
-      --node-y: calc(var(--space-2) + var(--fs-body) * var(--lh-body) / 2);
+      --node-y: calc(var(--row-pad) + var(--fs-body) * var(--lh-body) / 2);
       grid-template-columns: var(--rails-w) 6.5rem minmax(0, 1fr);
       grid-template-areas: 'rails when text';
       align-items: baseline;
@@ -176,7 +184,7 @@ const rail = (line: OriginLine, i: number) => {
     align-self: stretch;
     position: relative;
     z-index: 1;
-    margin-block: calc(var(--space-2) * -1);
+    margin-block: calc(var(--row-pad) * -1);
   }
   .start__rail--ais,
   .start__stop--ais {

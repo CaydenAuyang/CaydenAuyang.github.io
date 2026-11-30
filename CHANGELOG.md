@@ -94,3 +94,8 @@ Dated notes on what changed on the site.
 
 - Where it started is drawn as two lines of light, the AI Simply line in window and the Wisers line in cool, each starting at the stop the rest grew from: the club and Civic Exchange are on the AI Simply line, OurCityHealth on the Wisers line. The first time the list comes into view the lines draw down row by row and each stop strikes like the titles' neon; after that a light runs down each line every 7 s. Pointing at a step brings its line forward. Reduced motion, snapshot and print show it drawn and still. Same footprint and height: still one screen with `?snapshot` at 1440 x 900.
 - Its 2024 line now reads "AI Simply: first client solution delivered", and October 2026 "Several club tools delivered".
+
+## 2026-11-20
+
+- Where it started: a new opening, about Cayden. It starts from loving tech for what it can do for people, then volunteering as a kid at the Hong Kong children's charity (teaching English through magic), building them the automation that started AI Simply, which led to the Civic AI Club, and ends on being hooked on building, one project after another.
+- To make room, the list's rows sit 2px tighter top and bottom side by side (6px, not 8). The panel still fits a 1280 x 720 screen, and Where it started is still one screen with `?snapshot` at 1440 x 900. Phones are unchanged apart from the longer opening.
