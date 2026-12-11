@@ -114,6 +114,22 @@ for (const [w, h] of [...layoutCases, ...pinCases]) {
   if (matches(PIN, w, h) !== pinsFor(w, h)) fail(`at ${w} x ${h} PIN and pinsFor() disagree.`);
 }
 
+// The line, split around the two phrases it lights (content.ts hero.lineLit); the words are unchanged.
+const lineParts: { text: string; lit: number | null }[] = [];
+{
+  let rest = hero.line.text;
+  hero.lineLit.forEach((phrase, k) => {
+    const at = rest.indexOf(phrase);
+    if (at < 0) fail(`hero.lineLit "${phrase}" is not in hero.line.text (content.ts).`);
+    if (at > 0) lineParts.push({ text: rest.slice(0, at), lit: null });
+    lineParts.push({ text: phrase, lit: k });
+    rest = rest.slice(at + phrase.length);
+  });
+  if (rest) lineParts.push({ text: rest, lit: null });
+}
+// The small line, one fact per sentence ("Grew up in Hong Kong." / "Pomfret School, Class of 2027.").
+const smallParts = hero.small.text.match(/[^.]+\./g)?.map((t) => t.trim()) ?? [hero.small.text];
+
 const d = FIGURE_ANCHOR.desktop;
 const p = FIGURE_ANCHOR.phone;
 const vars = [
@@ -132,18 +148,33 @@ const vars = [
   <div class="hero__figure" role="img" aria-label={meta.figureAlt}></div>
 
   <div class="hero__text scrim scrim--soft">
-    <h1 id="hero-name" class="hero__name t-display" data-intro="name">
+    <h1 id="hero-name" class="hero__name t-display" data-intro="name" data-hero-name>
+      <span class="sr-only">{hero.name}</span>
       {
         hero.nameLines.map((line, i) => (
-          <>
-            {i > 0 && ' '}
-            <span class:list={['hero__name-line', 'tw', `tw--${titleColors[hero.name][i]}`]}>{line}</span>
-          </>
+          <span
+            class:list={['hero__name-line', `hero__name-line--${i === 0 ? 'solid' : 'lit'}`, 'tw', `tw--${titleColors[hero.name][i]}`]}
+            aria-hidden="true"
+          >
+            {[...line].map((ch, j) => (
+              <span class="hero__ch" style={`--i: ${j + i * line.length}`}>
+                <span class="hero__ch-in" data-ch={ch}>{ch}</span>
+              </span>
+            ))}
+          </span>
         ))
       }
     </h1>
-    <p class="hero__line" data-intro="line">{hero.line.text}</p>
-    <p class="hero__small t-meta" data-intro="small">{hero.small.text}</p>
+    <p class="hero__line" data-intro="line">
+      {
+        lineParts.map((part) =>
+          part.lit === null ? part.text : <span class={`hero__lit hero__lit--${part.lit === 0 ? 'window' : 'cool'}`}>{part.text}</span>,
+        )
+      }
+    </p>
+    <ul class="hero__small t-meta" data-intro="small">
+      {smallParts.map((part) => <li class="hero__fact">{part}</li>)}
+    </ul>
   </div>
 
   <!-- The one-time hint for the city's pulse (src/scripts/hero-hint.ts). Hidden until the world is
@@ -228,10 +259,14 @@ const vars = [
     display: block;
     font-size: min(var(--fs-name), var(--w) / 2.975, var(--name-cap));
   }
+  .hero {
+    /* The line under the name (Dec 11 2026): a step above lead size, 22px at 1440. */
+    --fs-hero-line: clamp(18px, 0.6vw + 13.4px, 22px);
+  }
   .hero__line {
     margin-top: var(--space-3);
     max-width: 34ch;
-    font-size: var(--fs-lead);
+    font-size: var(--fs-hero-line);
     line-height: var(--lh-lead);
     text-wrap: pretty;
   }
@@ -330,11 +365,11 @@ const vars = [
       /* Under the name's cap tops (0.15em under its first 0.9em line box): the line (two lines of
          at most 34 characters, 20.4em of mono; three where the column is narrower), the small
          line (52 characters, 31.2em; two lines where the column is narrower) and their gaps. */
-      --lead-lh: calc(var(--fs-lead) * var(--lh-lead));
+      --lead-lh: calc(var(--fs-hero-line) * var(--lh-lead));
       --small-lh: calc(var(--fs-small) * 1.5);
       --rest: calc(
-        var(--space-4) + 2 * var(--lead-lh) + clamp(0px, (20.4 * var(--fs-lead) - var(--col)) * 1000, var(--lead-lh)) +
-          var(--space-3) + var(--small-lh) + clamp(0px, (31.2 * var(--fs-small) - var(--col)) * 1000, var(--small-lh))
+        var(--space-4) + 2 * var(--lead-lh) + clamp(0px, (20.4 * var(--fs-hero-line) - var(--col)) * 1000, var(--lead-lh)) +
+          var(--space-3) + var(--small-lh) + clamp(0px, (33 * var(--fs-small) - var(--col)) * 1000, var(--small-lh))
       );
     }
     /*
@@ -501,6 +536,137 @@ const vars = [
     pointer-events: none;
   }
 
+
+  /*
+    The name (Dec 11 2026, replacing the plain two-colour name). Each letter is its own box that
+    rises out of a mask when the intro reaches it. CAYDEN is solid light, hot at the top and
+    amber below, with a soft neon glow. AUYANG is drawn like a lit tower at night: a thin cool
+    outline filled with a facade of windows, some on, some dim (an SVG tile sized in em, so it
+    scales with the name); with a mouse, the windows nearest the pointer switch fully on, as the
+    city's windows do (the radial layer sits at --lx and --ly, the pointer in each letter's own
+    box, set by the script below).
+    The letter boxes are inline-block with no spacing of their own, so the words keep the widths
+    the column math above counts on.
+  */
+  .hero__ch {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.08em;
+    vertical-align: top;
+  }
+  .hero__ch-in {
+    display: inline-block;
+    /* A text shadow would paint over a clipped fill, so the letters glow through filters instead. */
+    text-shadow: none;
+  }
+  .hero__name-line--solid .hero__ch-in {
+    color: var(--window);
+    background-image: linear-gradient(180deg, #fff3e0 0%, #ffd29a 30%, var(--window) 62%, #ff9b3e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero__name-line--solid {
+    filter: drop-shadow(0 0 0.16em rgb(var(--window-rgb) / 0.32));
+  }
+  .hero__name-line--lit .hero__ch-in {
+    color: var(--cool);
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: max(1px, 0.011em) rgb(var(--cool-rgb) / 0.95);
+    background-image:
+      radial-gradient(circle 1.1em at var(--lx, -9999px) var(--ly, -9999px), rgb(var(--cool-rgb) / 1) 0%, rgb(var(--cool-rgb) / 0.75) 45%, rgb(var(--cool-rgb) / 0) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='60' viewBox='0 0 48 60'%3E%3Cg fill='%23cfe3ff'%3E%3Crect x='3' y='3' width='6' height='8' opacity='.95'/%3E%3Crect x='15' y='3' width='6' height='8' opacity='.35'/%3E%3Crect x='27' y='3' width='6' height='8' opacity='.8'/%3E%3Crect x='39' y='3' width='6' height='8' opacity='.6'/%3E%3Crect x='3' y='18' width='6' height='8' opacity='.5'/%3E%3Crect x='15' y='18' width='6' height='8' opacity='.9'/%3E%3Crect x='27' y='18' width='6' height='8' opacity='.25'/%3E%3Crect x='39' y='18' width='6' height='8' opacity='.85'/%3E%3Crect x='3' y='33' width='6' height='8' opacity='.75'/%3E%3Crect x='15' y='33' width='6' height='8' opacity='.6'/%3E%3Crect x='27' y='33' width='6' height='8' opacity='.95'/%3E%3Crect x='39' y='33' width='6' height='8' opacity='.3'/%3E%3Crect x='3' y='48' width='6' height='8' opacity='.3'/%3E%3Crect x='15' y='48' width='6' height='8' opacity='.85'/%3E%3Crect x='27' y='48' width='6' height='8' opacity='.55'/%3E%3Crect x='39' y='48' width='6' height='8' opacity='.9'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 0.18em 0.225em;
+    background-position: 0 0, 0.02em 0.04em;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  /* (No filter here: a filter would make the fixed spotlight layer scroll with the letters.) */
+
+  /* The two phrases the line lights: in window and cool, each with a hairline of its own colour
+     under it that draws in once the line has wiped in. */
+  .hero__lit {
+    color: var(--tc);
+    background-image: linear-gradient(rgb(var(--tc-rgb) / 0.7), rgb(var(--tc-rgb) / 0.7));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 1px;
+    text-shadow:
+      0 0 14px rgb(var(--tc-rgb) / 0.35),
+      var(--halo);
+    padding-bottom: 2px;
+  }
+  .hero__lit--window {
+    --tc: var(--window);
+    --tc-rgb: var(--window-rgb);
+  }
+  .hero__lit--cool {
+    --tc: var(--cool);
+    --tc-rgb: var(--cool-rgb);
+  }
+  :global(html.js-intro) .hero__lit {
+    background-size: 0% 1px;
+    transition: background-size 700ms var(--ease-out) 500ms;
+  }
+  :global(html.js-intro) .is-in .hero__lit--cool {
+    transition-delay: 750ms;
+  }
+  :global(html.js-intro) :global(.is-in) .hero__lit {
+    background-size: 100% 1px;
+  }
+
+  /* The small line: one fact per sentence, each after a small lit window, in a row (wrapping
+     where the column is narrow). */
+  .hero__small {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+  }
+  .hero__fact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+  .hero__fact::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 7px;
+    border-radius: 1px;
+    translate: 0 -1px;
+    background: var(--window);
+    box-shadow: 0 0 8px rgb(var(--window-rgb) / 0.7);
+  }
+  .hero__fact + .hero__fact::before {
+    background: var(--cool);
+    box-shadow: 0 0 8px rgb(var(--cool-rgb) / 0.7);
+  }
+
+  /* The letters' intro (motion on): instead of the wipe, each letter rises out of its mask with a
+     slight tilt, 40ms after the one before; the same 2.5 s safety net as the wipe. */
+  :global(html.js-intro) .hero__name[data-intro],
+  :global(html.js-intro) .hero__name[data-intro]:global(.is-in) {
+    clip-path: none;
+    animation: none;
+  }
+  :global(html.js-intro) .hero__ch-in {
+    transform: translateY(105%) rotate(4deg);
+    transform-origin: 0 100%;
+    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 40ms);
+    animation: hero-ch-safety 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(2.5s + var(--i) * 40ms) forwards;
+  }
+  :global(html.js-intro) :global(.is-in) .hero__ch-in {
+    transform: none;
+  }
+  @keyframes hero-ch-safety {
+    to {
+      transform: none;
+    }
+  }
+
   /*
     The intro: with html.js-intro the three lines start masked and wipe in left to right when
     the timeline adds .is-in (600 ms, power3.out). Safety net: if .is-in hasn't come 2.5 s after
@@ -526,5 +692,50 @@ const vars = [
   import '../../scripts/print-still';
   // The timeline hides the cue on the first scroll; this covers a page where it didn't load.
   const cue = document.querySelector('[data-scroll-cue]');
+  // The name's windows switch on near a mouse pointer: each lit letter gets the pointer in its own
+  // box (--lx, --ly), which its radial layer reads. Mouse and motion only; at most once a frame,
+  // and only while the pointer is near the name.
+  const lit = Array.from(document.querySelectorAll<HTMLElement>('.hero__name-line--lit .hero__ch-in'));
+  const html = document.documentElement;
+  if (lit.length && matchMedia('(hover: hover) and (pointer: fine)').matches && html.dataset.motion !== 'off') {
+    let x = -9999;
+    let y = -9999;
+    let queued = false;
+    let on = false;
+    const paint = () => {
+      queued = false;
+      const first = lit[0].getBoundingClientRect();
+      const last = lit[lit.length - 1].getBoundingClientRect();
+      const near = x > first.left - 200 && x < last.right + 200 && y > first.top - 200 && y < last.bottom + 200;
+      if (!near && !on) return;
+      on = near;
+      for (const el of lit) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', near ? `${(x - r.left).toFixed(1)}px` : '-9999px');
+        el.style.setProperty('--ly', near ? `${(y - r.top).toFixed(1)}px` : '-9999px');
+      }
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        x = e.clientX;
+        y = e.clientY;
+        queue();
+      },
+      { passive: true },
+    );
+    document.addEventListener('pointerleave', () => {
+      x = y = -9999;
+      queue();
+    });
+  }
+
   if (cue) window.addEventListener('scroll', () => cue.classList.add('is-gone'), { once: true, passive: true });
 </script>
