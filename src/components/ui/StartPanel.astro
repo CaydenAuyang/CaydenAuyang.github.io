@@ -1,25 +1,27 @@
 ---
-// StartPanel.astro: Where it started (Nov 1 2026), on the glass panel the mission's question used.
-// A short opening in Cayden's words at the mission text's size (--fs-mission), then the dated list
-// in time order, drawn as two lines of light (Nov 7): the AI Simply line in window and the Wisers
-// line in cool (content.ts mission, which says why each step is on its line). Each step is a stop
-// on its line, a lit window; each line's rail runs from its first stop, larger, where the rest of
-// it started, to its last. Side by side (short and wide) the rails, the date and the line sit in
-// three columns; in the stack layout the date sits above its line, both right of the rails.
+// StartPanel.astro: Where it started (Nov 1 2026; laid out again Dec 11 2026), on glass.
 //
-// The first time the list comes into view the two lines draw themselves from the top, row by row,
-// and each stop strikes like the titles' neon as the light reaches it; after that, while the panel
-// is on screen, a light runs down each line every few seconds and each stop flares as it passes
-// (src/scripts/origins.ts). With a mouse, pointing at a step brings its line forward and dims the other one, as pointing at
-// an archive column does. Reduced motion, snapshot, print and no JavaScript: drawn and lit from the
-// start. Only the rails and the stops animate; the words are always there in full.
+// The opening in Cayden's words, split in two: its first sentence as a pull line in the display
+// face (its last words, "for people", in window), the rest beside it in mono. Then the dated list,
+// grouped by year in three columns (2024, 2025, 2026; stacked in the stack layout). Each year has a
+// big outlined numeral and a stretch of track under it: the two lines of light, the AI Simply line
+// in window and the Wisers line in cool (content.ts mission says why each step is on its line).
+// The tracks of the three years meet, so each line runs on unbroken from the year it starts (a
+// ringed stop) to the year it ends (a plain stop). Each step is a lit window in its line's colour,
+// its date above its line.
+//
+// The first time the list comes into view (src/scripts/origins.ts) the numerals strike like the
+// titles' neon, the tracks draw left to right and the steps come up one after another; after that,
+// while the panel is on screen, a light runs along each line every few seconds. With a mouse,
+// pointing at a step brings its line forward and dims the other one. Reduced motion, snapshot,
+// print and no JavaScript: drawn and lit from the start. The words never animate out of view.
 //
 // The panel carries `glass`, so the night scene's interactions (interact.ts) leave presses on it
 // alone. It is #mission-panel: the timeline clears the figure as it rises, and with reduced motion
-// cuts in the archive columns only once the panel has gone up past them (timeline.ts). It keeps the
-// question's footprint, at most 34rem wide side by side (short and wide) and the full width inside
-// the gutters in the stack layout, which the signal counts on: the current runs on the open water
-// right of it (signal.ts).
+// cuts in the archive columns only once the panel has gone up past them (timeline.ts). Side by
+// side it stays inside the left 57% of the window, which the signal counts on: the current runs on
+// the open water right of it (signal.ts); in the stack layout it is the full width inside the
+// gutters.
 import type { Line, OriginLine, OriginStep } from '../../data/content';
 
 interface Props {
@@ -29,47 +31,78 @@ interface Props {
 
 const { lead, steps } = Astro.props;
 
-// Each line's first and last stop, and so what its rail does in each row: nothing, start at the
-// stop, run through, or end at the stop.
+// The opening: the first sentence as the pull line, the rest as the body. The pull line's last
+// words are lit.
+const firstEnd = lead.text.indexOf('. ') + 1;
+const pull = firstEnd > 0 ? lead.text.slice(0, firstEnd) : lead.text;
+const body = firstEnd > 0 ? lead.text.slice(firstEnd).trim() : '';
+const LIT = 'for people';
+const litAt = pull.lastIndexOf(LIT);
+const pullParts = litAt >= 0 ? [pull.slice(0, litAt), pull.slice(litAt, litAt + LIT.length), pull.slice(litAt + LIT.length)] : [pull, '', ''];
+
+// The years, in order, each with its steps (keeping each step's place in the whole list for the
+// stagger), and where each line runs: from the year of its first step to the year of its last.
+const yearOf = (step: OriginStep) => step.when.match(/\d{4}/)?.[0] ?? '';
+const years = [...new Set(steps.map(yearOf))];
 const LINES: OriginLine[] = ['ais', 'wisers'];
-const ends = new Map(
+const span = new Map(
   LINES.map((line) => {
-    const rows = steps.flatMap((step, i) => (step.line === line ? [i] : []));
-    return [line, { first: rows[0] ?? -1, last: rows[rows.length - 1] ?? -1 }];
+    const ys = steps.filter((s) => s.line === line).map(yearOf);
+    return [line, { first: ys[0] ?? '', last: ys[ys.length - 1] ?? '' }];
   }),
 );
-const rail = (line: OriginLine, i: number) => {
-  const { first, last } = ends.get(line)!;
-  if (first < 0 || first === last || i < first || i > last) return null;
-  return i === first ? 'start' : i === last ? 'end' : 'through';
+const lanePart = (line: OriginLine, year: string) => {
+  const { first, last } = span.get(line)!;
+  if (!first || year < first || year > last) return null;
+  if (first === last) return 'only';
+  return year === first ? 'start' : year === last ? 'end' : 'through';
 };
+const groups = years.map((year, k) => ({
+  year,
+  k,
+  steps: steps.flatMap((step, i) => (yearOf(step) === year ? [{ step, i }] : [])),
+}));
 ---
 
-<div class="start glass" id="mission-panel" data-origins>
-  <p class="start__lead">{lead.text}</p>
-  <div class="start__map">
-    <ol class="start__steps">
-      {
-        steps.map((step, i) => (
-          <li class={`start__step start__step--${step.line}`} style={`--row: ${i}`}>
-            <span class="start__rails" aria-hidden="true">
-              {LINES.map((line) => {
-                const part = rail(line, i);
-                return part && <span class={`start__rail start__rail--${line} start__rail--${part}`} />;
-              })}
-              <span class:list={['start__stop', `start__stop--${step.line}`, { 'start__stop--origin': ends.get(step.line)!.first === i }]} />
-            </span>
-            <p class="t-meta start__when">{step.when}</p>
-            <p class="start__text">{step.text}</p>
-          </li>
-        ))
-      }
-    </ol>
+<div class="start glass" id="mission-panel" data-origins style={`--rows: ${steps.length}`}>
+  <div class="start__open">
+    <p class="start__pull">
+      {pullParts[0]}<span class="start__pull-lit">{pullParts[1]}</span>{pullParts[2]}
+    </p>
+    {body && <p class="start__body">{body}</p>}
+  </div>
+
+  <div class="start__years">
     {
-      LINES.map((line) => (
-        <span class={`start__train start__train--${line}`} data-train={line} aria-hidden="true">
-          <span class="start__head" />
-        </span>
+      groups.map(({ year, k, steps: rows }) => (
+        <section class="start__year" style={`--k: ${k}`} aria-labelledby={`start-year-${year}`}>
+          <h3 class="start__num" id={`start-year-${year}`}>
+            {year}
+          </h3>
+          <div class="start__track" aria-hidden="true">
+            {LINES.map((line) => {
+              const part = lanePart(line, year);
+              return (
+                part && (
+                  <span class={`start__lane start__lane--${line} start__lane--${part}`}>
+                    <span class="start__run" />
+                  </span>
+                )
+              );
+            })}
+          </div>
+          <ol class="start__steps">
+            {rows.map(({ step, i }) => (
+              <li class={`start__step start__step--${step.line}`} style={`--row: ${i}`}>
+                <p class="start__when t-meta">
+                  <span class="start__stop" aria-hidden="true" />
+                  {step.when}
+                </p>
+                <p class="start__text">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       ))
     }
   </div>
@@ -82,17 +115,11 @@ const rail = (line: OriginLine, i: number) => {
 <style>
   @import '../../styles/media.css';
 
-  /* Glass, as the question had it (one of only two places it appears; the other is the video
-     frames): sized to its text, at most 34rem wide side by side, the full width inside the gutters
-     in the stack layout, 24px of padding. */
   .start {
-    /* The rails' column, the two lanes' centers in it, and how long the light takes per row. */
-    --rails-w: 28px;
-    --lane-ais: 7px;
-    --lane-wisers: 21px;
-    --step: 220ms;
-    max-width: 34rem;
-    padding: var(--space-4);
+    --step: 120ms;
+    --lane-h: 3px;
+    position: relative;
+    padding: var(--space-5);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-frame);
     background: var(--glass-bg);
@@ -100,13 +127,18 @@ const rail = (line: OriginLine, i: number) => {
     backdrop-filter: blur(var(--glass-blur));
     box-shadow: var(--glow-soft);
   }
-  @media (--stack) {
+  /* Side by side: as wide as the left 57% of the window allows (signal.ts), at most 46rem. */
+  @media (--short), (--wide) {
     .start {
-      max-width: none;
+      width: min(46rem, 57vw - var(--gutter-l));
     }
   }
-  /* Touch screens: no blur over the live canvas, which phones would redo every frame (V4.md 8.6).
-     A flat fill and the same border instead. */
+  @media (--stack) {
+    .start {
+      padding: var(--space-4);
+    }
+  }
+  /* Touch screens: no blur over the live canvas, which phones would redo every frame (V4.md 8.6). */
   @media (--touch) {
     .start {
       -webkit-backdrop-filter: none;
@@ -115,386 +147,408 @@ const rail = (line: OriginLine, i: number) => {
     }
   }
 
-  .start__lead {
-    max-width: var(--measure);
-    font-size: var(--fs-mission);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-
-  /* The rows carry their own padding (--row-pad) instead of a gap, so the rails run on unbroken
-     from row to row; the margins take the first and last row's outer padding back. Side by side
-     the padding is 6px, not 8, so the longer opening (Nov 20) still leaves the panel inside a
-     1280 x 720 screen and Where it started one screen with ?snapshot at 1440 x 900. */
-  .start__map {
-    --row-pad: var(--space-2);
-    position: relative;
-    margin-top: calc(var(--space-4) - var(--row-pad));
-    margin-bottom: calc(var(--row-pad) * -1);
+  /* ---- The opening ---- */
+  .start__open {
+    display: grid;
+    gap: var(--space-3);
   }
   @media (--short), (--wide) {
-    .start__map {
-      --row-pad: 6px;
+    .start__open {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-5);
+      align-items: start;
     }
   }
-  .start__steps {
-    display: grid;
+  .start__pull {
+    font-family: var(--font-display);
+    font-weight: var(--fw-display);
+    font-size: clamp(28px, 1vw + 20px, 36px);
+    line-height: 0.98;
+    letter-spacing: var(--track-display);
+    text-transform: uppercase;
+    color: var(--text);
+    text-wrap: balance;
   }
-  /* Stack: the date above its line, right of the rails. --node-y is where the stop sits: the
-     middle of the row's first line (the date's here, the line's side by side). */
-  .start__step {
-    --node-y: calc(var(--row-pad) + var(--fs-small) * 0.75);
-    --t0: calc(var(--row) * var(--step));
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: var(--rails-w) minmax(0, 1fr);
-    grid-template-areas:
-      'rails when'
-      'rails text';
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
-    padding-block: var(--row-pad);
+  .start__pull-lit {
+    color: var(--window);
+    text-shadow: 0 0 18px rgb(var(--window-rgb) / 0.35);
   }
-  /* Side by side: rails, date and line in three columns ("November 2024" is the longest date). */
-  @media (--short), (--wide) {
-    .start__step {
-      --node-y: calc(var(--row-pad) + var(--fs-body) * var(--lh-body) / 2);
-      grid-template-columns: var(--rails-w) 6.5rem minmax(0, 1fr);
-      grid-template-areas: 'rails when text';
-      align-items: baseline;
-    }
-  }
-  .start__when {
-    grid-area: when;
-  }
-  .start__text {
-    grid-area: text;
-    max-width: var(--measure);
+  .start__body {
     font-size: var(--fs-body);
     line-height: var(--lh-body);
     color: var(--c-body);
     text-wrap: pretty;
   }
-
-  /* ---- The two lines ---- */
-  /* The rails' cell covers the whole row, its padding too, above the date's hug scrim. */
-  .start__rails {
-    grid-area: rails;
-    align-self: stretch;
-    position: relative;
-    z-index: 1;
-    margin-block: calc(var(--row-pad) * -1);
+  @media (--short), (--wide) {
+    /* The body's first line sits level with the pull line's cap tops. */
+    .start__body {
+      margin-top: 0.1em;
+      padding-left: var(--space-4);
+      border-left: 1px solid rgb(var(--window-rgb) / 0.22);
+    }
   }
-  .start__rail--ais,
-  .start__stop--ais {
-    --lane: var(--lane-ais);
+
+  /* ---- The years ---- */
+  .start__years {
+    display: grid;
+    margin-top: var(--space-5);
+  }
+  @media (--short), (--wide) {
+    .start__years {
+      margin-top: var(--space-4);
+    }
+  }
+  @media (--short), (--wide) {
+    .start__years {
+      grid-template-columns: repeat(var(--years, 3), minmax(0, 1fr));
+    }
+  }
+  @media (--stack) {
+    .start__years {
+      row-gap: var(--space-4);
+    }
+  }
+  .start__year {
+    min-width: 0;
+  }
+  /* Stack: the numeral and its stretch of track side by side, the steps under both. */
+  @media (--stack) {
+    .start__year {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-3);
+      align-items: center;
+    }
+    .start__year .start__track {
+      margin-top: 0;
+    }
+    .start__year .start__steps {
+      grid-column: 1 / -1;
+      margin-top: var(--space-3);
+    }
+  }
+  /* The numeral: the display face, outlined in window, with a faint fill, like an unlit tube. */
+  .start__num {
+    font-family: var(--font-display);
+    font-weight: var(--fw-name);
+    font-size: clamp(44px, 2.6vw + 22px, 64px);
+    line-height: 0.85;
+    letter-spacing: 0.01em;
+    color: rgb(var(--window-rgb) / 0.1);
+    -webkit-text-stroke: 1.25px rgb(var(--window-rgb) / 0.85);
+    text-shadow: 0 0 20px rgb(var(--window-rgb) / 0.25);
+  }
+  /* The track under each numeral: two lanes, the AI Simply line above the Wisers line. The
+     years' tracks meet, so a line runs on from year to year; it starts at a ringed stop and ends
+     at a plain one. */
+  .start__track {
+    position: relative;
+    height: 26px;
+    margin-top: var(--space-2);
+  }
+  .start__lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--lane-h);
+    border-radius: 2px;
+    overflow: visible;
+  }
+  .start__lane--ais {
+    top: 6px;
     --tc: var(--window);
     --tc-rgb: var(--window-rgb);
     --tc-hot: #ffe0b8;
   }
-  .start__rail--wisers,
-  .start__stop--wisers {
-    --lane: var(--lane-wisers);
+  .start__lane--wisers {
+    top: 17px;
     --tc: var(--cool);
     --tc-rgb: var(--cool-rgb);
     --tc-hot: #f2f8ff;
   }
-  /* A rail piece: the unlit tube at 16%, as the titles' letters are before they strike, with the
-     lit light on top of it (::after), which draws down from the top. */
-  .start__rail {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--lane) - 1.5px);
-    width: 3px;
-    border-radius: 1.5px;
-    background: rgb(var(--tc-rgb) / 0.16);
+  .start__lane--start,
+  .start__lane--only {
+    left: 6px;
   }
-  .start__rail--start {
-    top: var(--node-y);
+  .start__lane--end,
+  .start__lane--only {
+    right: 45%;
   }
-  .start__rail--end {
-    bottom: auto;
-    height: var(--node-y);
-  }
-  /* Lit, the rail holds at 60% with a soft glow, so the stops (and the light that runs down it)
-     stand out against it. */
-  .start__rail::after {
+  /* The lit tube, drawn left to right. */
+  .start__lane::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: rgb(var(--tc-rgb) / 0.6);
+    background: rgb(var(--tc-rgb) / 0.7);
     box-shadow:
-      0 0 6px rgb(var(--tc-rgb) / 0.5),
+      0 0 6px rgb(var(--tc-rgb) / 0.55),
       0 0 16px rgb(var(--tc-rgb) / 0.25);
-    transform-origin: top;
+    transform-origin: left;
   }
-  /* A stop: a lit window on its lane, ringed with night so the rail reads as passing under it. The
-     first stop of each line is larger, with a second thin ring: where the line started. */
-  .start__stop {
-    position: absolute;
-    top: var(--node-y);
-    left: var(--lane);
-    width: 10px;
-    height: 10px;
-    translate: -50% -50%;
-    border-radius: 2px;
-    background: var(--tc);
-    box-shadow:
-      0 0 0 2px rgb(var(--night-rgb) / 0.9),
-      0 0 10px rgb(var(--tc-rgb) / 0.75),
-      0 0 22px rgb(var(--tc-rgb) / 0.35);
-  }
-  .start__stop--origin {
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    box-shadow:
-      0 0 0 2px rgb(var(--night-rgb) / 0.9),
-      0 0 0 3.5px rgb(var(--tc-rgb) / 0.85),
-      0 0 12px rgb(var(--tc-rgb) / 0.75),
-      0 0 28px rgb(var(--tc-rgb) / 0.35);
-  }
-  /* The ring that spreads from a line's first stop as it strikes (motion only, below). */
-  .start__stop--origin::after {
+  /* The stops at a line's ends: ringed where it starts, plain where it ends. */
+  .start__lane--start::after,
+  .start__lane--end::after,
+  .start__lane--only::after {
     content: '';
     position: absolute;
-    inset: -4px;
-    border: 1.5px solid var(--tc);
-    border-radius: 5px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* ---- Drawing the lines (motion on, not snapshot: html.js-ignite, as the titles) ----
-     Unlit until origins.ts adds .is-drawing; then, --step per row, each rail piece draws down
-     (a start piece once its stop has struck, an end piece only to its stop) and each stop strikes
-     as the light reaches it; .is-drawn is the resting state. */
-  :global(html.js-ignite) .start__rail::after {
-    transform: scaleY(0);
-  }
-  :global(html.js-ignite) .start__stop {
-    background: rgb(var(--tc-rgb) / 0.16);
-    box-shadow: 0 0 0 2px rgb(var(--night-rgb) / 0.9);
-  }
-  .start__rail--through::after {
-    --seg-delay: var(--t0);
-    --seg-dur: var(--step);
-  }
-  .start__rail--end::after {
-    --seg-delay: var(--t0);
-    --seg-dur: calc(var(--step) * 0.35);
-  }
-  .start__rail--start::after {
-    --seg-delay: calc(var(--t0) + var(--step) * 0.35);
-    --seg-dur: calc(var(--step) * 0.65);
-  }
-  .start__stop {
-    --stop-delay: calc(var(--t0) + var(--step) * 0.3);
-  }
-  :global(html.js-ignite) .is-drawing .start__rail::after {
-    animation: start-draw var(--seg-dur) linear var(--seg-delay) both;
-  }
-  :global(html.js-ignite) .is-drawing .start__stop {
-    animation: start-strike 380ms linear var(--stop-delay) both;
-  }
-  :global(html.js-ignite) .is-drawing .start__stop--origin {
-    animation-name: start-strike-origin;
-  }
-  :global(html.js-ignite) .is-drawing .start__stop--origin::after {
-    animation: start-ripple 900ms var(--ease-out) calc(var(--stop-delay) + 300ms) both;
-  }
-  :global(html.js-ignite) .is-drawn .start__rail::after {
-    transform: none;
-  }
-  :global(html.js-ignite) .is-drawn .start__stop {
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    translate: -50% -50%;
     background: var(--tc);
     box-shadow:
       0 0 0 2px rgb(var(--night-rgb) / 0.9),
-      0 0 10px rgb(var(--tc-rgb) / 0.75),
-      0 0 22px rgb(var(--tc-rgb) / 0.35);
+      0 0 10px rgb(var(--tc-rgb) / 0.75);
   }
-  :global(html.js-ignite) .is-drawn .start__stop--origin {
+  .start__lane--start::after,
+  .start__lane--only::after {
+    left: 0;
+    width: 11px;
+    height: 11px;
     box-shadow:
       0 0 0 2px rgb(var(--night-rgb) / 0.9),
       0 0 0 3.5px rgb(var(--tc-rgb) / 0.85),
-      0 0 12px rgb(var(--tc-rgb) / 0.75),
-      0 0 28px rgb(var(--tc-rgb) / 0.35);
+      0 0 14px rgb(var(--tc-rgb) / 0.75);
   }
-  @keyframes start-draw {
-    from {
-      transform: scaleY(0);
-    }
-    to {
-      transform: scaleY(1);
-    }
+  .start__lane--end::after {
+    left: 100%;
   }
-  /* The titles' one-flicker strike (base.css ign-a), on a stop: a hot flash, out, on and hold. */
-  @keyframes start-strike {
-    0%,
-    14% {
-      background: rgb(var(--tc-rgb) / 0.16);
-      box-shadow: 0 0 0 2px rgb(var(--night-rgb) / 0.9);
-    }
-    15%,
-    28% {
-      background: var(--tc-hot);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 6px var(--tc-hot),
-        0 0 18px rgb(var(--tc-rgb) / 0.9),
-        0 0 40px rgb(var(--tc-rgb) / 0.5);
-    }
-    29%,
-    46% {
-      background: rgb(var(--tc-rgb) / 0.16);
-      box-shadow: 0 0 0 2px rgb(var(--night-rgb) / 0.9);
-    }
-    47% {
-      background: var(--tc-hot);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 6px var(--tc-hot),
-        0 0 18px rgb(var(--tc-rgb) / 0.9),
-        0 0 40px rgb(var(--tc-rgb) / 0.5);
-    }
-    100% {
-      background: var(--tc);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 10px rgb(var(--tc-rgb) / 0.75),
-        0 0 22px rgb(var(--tc-rgb) / 0.35);
-    }
-  }
-  @keyframes start-strike-origin {
-    0%,
-    14% {
-      background: rgb(var(--tc-rgb) / 0.16);
-      box-shadow: 0 0 0 2px rgb(var(--night-rgb) / 0.9);
-    }
-    15%,
-    28% {
-      background: var(--tc-hot);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 0 3.5px var(--tc-hot),
-        0 0 18px rgb(var(--tc-rgb) / 0.9),
-        0 0 48px rgb(var(--tc-rgb) / 0.55);
-    }
-    29%,
-    46% {
-      background: rgb(var(--tc-rgb) / 0.16);
-      box-shadow: 0 0 0 2px rgb(var(--night-rgb) / 0.9);
-    }
-    47% {
-      background: var(--tc-hot);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 0 3.5px var(--tc-hot),
-        0 0 18px rgb(var(--tc-rgb) / 0.9),
-        0 0 48px rgb(var(--tc-rgb) / 0.55);
-    }
-    100% {
-      background: var(--tc);
-      box-shadow:
-        0 0 0 2px rgb(var(--night-rgb) / 0.9),
-        0 0 0 3.5px rgb(var(--tc-rgb) / 0.85),
-        0 0 12px rgb(var(--tc-rgb) / 0.75),
-        0 0 28px rgb(var(--tc-rgb) / 0.35);
-    }
-  }
-  @keyframes start-ripple {
-    from {
-      opacity: 0.9;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(2.6);
-    }
-  }
-
-  /* ---- The light that runs down each line once it is drawn (motion only) ----
-     origins.ts sets each train's top and height (its line's first stop to its last) and runs its
-     head down it: a short bright core with a soft glow around it, in the line's color. */
-  .start__train {
-    display: none;
+  /* The light that runs along a line once it is drawn (origins.ts sets it going). */
+  .start__run {
     position: absolute;
-    z-index: 2;
-    left: calc(var(--lane) - 6px);
-    width: 12px;
+    inset: -6px 0;
     overflow: hidden;
     pointer-events: none;
   }
-  :global(html.js-ignite) .is-drawn .start__train[style] {
-    display: block;
+  .start__run::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 72px;
+    height: 12px;
+    translate: -100% -50%;
+    background:
+      linear-gradient(to right, rgb(var(--tc-rgb) / 0), rgb(var(--tc-rgb) / 0.8) 70%, var(--tc-hot) 94%, #fff) center / 100% 3px no-repeat,
+      radial-gradient(closest-side at 92% 50%, rgb(var(--tc-rgb) / 0.8), rgb(var(--tc-rgb) / 0));
+    opacity: 0;
   }
-  .start__train--ais {
-    --lane: var(--lane-ais);
+
+  /* The steps under each year: a lit window in the line's colour before the date, the line under. */
+  .start__steps {
+    display: grid;
+    gap: 14px;
+    margin-top: var(--space-2);
+    padding-right: var(--space-4);
+    list-style: none;
+    padding-left: 0;
+  }
+  @media (--stack) {
+    .start__steps {
+      padding-right: 0;
+    }
+  }
+  .start__step--ais {
+    --tc: var(--window);
     --tc-rgb: var(--window-rgb);
     --tc-hot: #ffe0b8;
   }
-  .start__train--wisers {
-    --lane: var(--lane-wisers);
+  .start__step--wisers {
+    --tc: var(--cool);
     --tc-rgb: var(--cool-rgb);
     --tc-hot: #f2f8ff;
   }
-  /* The head: 64px tall, its tip at the bottom. origins.ts moves it from above the first stop to
-     past the last; the train's box clips it to the line. */
-  .start__head {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 12px;
-    height: 64px;
-    transform: translateY(-64px);
+  .start__when {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    color: rgb(var(--tc-rgb) / 0.9);
   }
-  .start__head::before {
-    content: '';
-    position: absolute;
-    left: 4.5px;
-    bottom: 0;
-    width: 3px;
-    height: 64px;
+  .start__stop {
+    flex: none;
+    width: 8px;
+    height: 10px;
     border-radius: 1.5px;
-    background: linear-gradient(to bottom, rgb(var(--tc-rgb) / 0), rgb(var(--tc-rgb) / 0.7) 55%, var(--tc-hot) 92%, #fff);
+    background: var(--tc);
+    box-shadow:
+      0 0 8px rgb(var(--tc-rgb) / 0.75),
+      0 0 18px rgb(var(--tc-rgb) / 0.3);
   }
-  .start__head::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -10px;
-    width: 12px;
-    height: 40px;
-    background: radial-gradient(closest-side, rgb(var(--tc-rgb) / 0.85), rgb(var(--tc-rgb) / 0));
+  .start__text {
+    margin-top: var(--space-1);
+    font-size: var(--fs-body);
+    line-height: 1.45;
+    color: var(--c-body);
+    text-wrap: pretty;
+  }
+
+  /* ---- Drawing it (motion on, not snapshot: html.js-ignite, as the titles) ----
+     Unlit until origins.ts adds .is-drawing: then the numerals strike one after another, the
+     tracks draw left to right year by year, and the steps come up in list order, --step apart, each
+     window striking as it arrives. .is-drawn is the resting state. */
+  :global(html.js-ignite) .start__lane::before {
+    transform: scaleX(0);
+  }
+  :global(html.js-ignite) .start__lane::after,
+  :global(html.js-ignite) .start__num {
+    opacity: 0.18;
+  }
+  :global(html.js-ignite) .start__step {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  :global(html.js-ignite) .is-drawing .start__num {
+    animation: start-num 520ms linear calc(var(--k) * 260ms) both;
+  }
+  :global(html.js-ignite) .is-drawing .start__lane::before {
+    animation: start-draw 420ms var(--ease-in-out) calc(var(--k) * 260ms + 120ms) both;
+  }
+  :global(html.js-ignite) .is-drawing .start__lane::after {
+    animation: start-on 300ms linear calc(var(--k) * 260ms + 380ms) both;
+  }
+  :global(html.js-ignite) .is-drawing .start__step {
+    animation: start-step 520ms var(--ease-out) calc(300ms + var(--row) * var(--step)) both;
+  }
+  :global(html.js-ignite) .is-drawing .start__stop {
+    animation: start-strike 380ms linear calc(380ms + var(--row) * var(--step)) both;
+  }
+  :global(html.js-ignite) .is-drawn .start__lane::before {
+    transform: none;
+  }
+  :global(html.js-ignite) .is-drawn .start__num,
+  :global(html.js-ignite) .is-drawn .start__lane::after {
+    opacity: 1;
+  }
+  :global(html.js-ignite) .is-drawn .start__step {
+    opacity: 1;
+    translate: none;
+  }
+  @keyframes start-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes start-on {
+    from {
+      opacity: 0.18;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes start-step {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  /* The titles' neon strike, on a numeral: a hot flash, out, on and hold. */
+  @keyframes start-num {
+    0%,
+    14% {
+      opacity: 0.18;
+    }
+    15%,
+    28% {
+      opacity: 1;
+      text-shadow:
+        0 0 8px rgb(var(--window-rgb) / 0.9),
+        0 0 32px rgb(var(--window-rgb) / 0.6);
+    }
+    29%,
+    46% {
+      opacity: 0.25;
+    }
+    47%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes start-strike {
+    0%,
+    14% {
+      filter: brightness(0.3);
+    }
+    15%,
+    28% {
+      filter: brightness(1.9);
+    }
+    29%,
+    46% {
+      filter: brightness(0.4);
+    }
+    47% {
+      filter: brightness(1.7);
+    }
+    100% {
+      filter: none;
+    }
+  }
+
+  /* The light along each line: every 7 s once drawn, the Wisers line a little after; paused off
+     screen and while the tab is hidden (origins.ts adds .is-paused). Each year's stretch takes
+     its turn, so the light seems to travel the whole line. */
+  :global(html.js-ignite) .is-drawn .start__run::before {
+    animation: start-run 7s linear infinite;
+    animation-delay: calc(var(--k) * 0.9s + var(--lag, 0s));
+  }
+  :global(html.js-ignite) .is-drawn .start__lane--wisers .start__run::before {
+    --lag: 1.4s;
+  }
+  .is-paused .start__run::before {
+    animation-play-state: paused !important;
+  }
+  @keyframes start-run {
+    0% {
+      left: 0;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
+    }
+    12% {
+      left: calc(100% + 72px);
+      opacity: 1;
+    }
+    13%,
+    100% {
+      left: calc(100% + 72px);
+      opacity: 0;
+    }
   }
 
   /* ---- Pointing at a step (a mouse only): its line comes forward, the other one dims ---- */
   @media (--mouse) {
-    .start__when,
-    .start__text,
-    .start__rail,
-    .start__stop {
+    .start__step,
+    .start__lane {
       transition: opacity var(--dur-quick) var(--ease-out);
     }
-    .start__steps:has(.start__step--ais:hover)
-      :is(.start__step--wisers > .start__when, .start__step--wisers > .start__text, .start__rail--wisers, .start__stop--wisers),
-    .start__steps:has(.start__step--wisers:hover)
-      :is(.start__step--ais > .start__when, .start__step--ais > .start__text, .start__rail--ais, .start__stop--ais) {
-      opacity: 0.38;
+    .start__years:has(.start__step--ais:hover) :is(.start__step--wisers, .start__lane--wisers),
+    .start__years:has(.start__step--wisers:hover) :is(.start__step--ais, .start__lane--ais) {
+      opacity: 0.32;
     }
   }
 
   /* Print: drawn and lit, whatever the scroll reached. */
   @media print {
-    :global(html.js-ignite) .start__rail::after {
+    :global(html.js-ignite) .start__lane::before {
       transform: none !important;
       animation: none !important;
     }
-    :global(html.js-ignite) .start__stop {
-      background: var(--tc) !important;
+    :global(html.js-ignite) .start__num,
+    :global(html.js-ignite) .start__step,
+    :global(html.js-ignite) .start__lane::after {
+      opacity: 1 !important;
+      translate: none !important;
       animation: none !important;
     }
   }
