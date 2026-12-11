@@ -84,7 +84,6 @@ Lfull = filters.gaussian(Lfull, 0.8)
 # feature lines (brows, eyes, mouth, hair strands): darker than their surroundings
 dog = filters.gaussian(L, 1.0) - filters.gaussian(L, 4.0)
 tone = np.clip(Lfull, 0, 1)
-np.save(f'{OUT}/tone.npy', tone)
 
 def build(N, seed):
     rng = np.random.default_rng(seed)
@@ -95,8 +94,6 @@ def build(N, seed):
     dens = np.where(m, dens, 0)
     total = dens.sum()
     # jittered grid, accept by density, then trim to N
-    target = N * 1.15
-    k = np.sqrt(total / target / dens[m].max()) if False else None
     # sample pixel cells proportional to density, then jitter inside the cell; blue-ish via stratification
     flat = dens.ravel() / total
     idx = rng.choice(flat.size, size=N, p=flat)
