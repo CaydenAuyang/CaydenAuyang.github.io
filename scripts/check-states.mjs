@@ -93,6 +93,8 @@ console.log('\nMotion on');
   );
   check(regions === 0, `no landmarks inside Where it started (found ${regions})`);
 
+  const before = await steps(page);
+  check(before.length > 0 && before.every((o) => o === 0), 'before Where it started comes into view its steps wait to be drawn');
   await toPanel(page);
   await page.waitForFunction(() => document.querySelector('#mission-panel')?.classList.contains('is-drawn'), null, { timeout: 8000 }).catch(() => {});
   check(allShown(await steps(page)), 'Where it started draws and every step ends up shown');

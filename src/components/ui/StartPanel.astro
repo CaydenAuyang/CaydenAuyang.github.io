@@ -72,10 +72,10 @@ const groups = years.map((year, k) => ({
     {body && <p class="start__body">{body}</p>}
   </div>
 
-  <div class="start__years">
+  <div class="start__years" style={`--years: ${years.length}`}>
     {
       groups.map(({ year, k, steps: rows }) => (
-        <section class="start__year" style={`--k: ${k}`} aria-labelledby={`start-year-${year}`}>
+        <div class="start__year" style={`--k: ${k}`} role="group" aria-labelledby={`start-year-${year}`}>
           <h3 class="start__num" id={`start-year-${year}`}>
             {year}
           </h3>
@@ -102,7 +102,7 @@ const groups = years.map((year, k) => ({
               </li>
             ))}
           </ol>
-        </section>
+        </div>
       ))
     }
   </div>
@@ -388,20 +388,22 @@ const groups = years.map((year, k) => ({
   }
 
   /* ---- Drawing it (motion on, not snapshot: html.js-ignite, as the titles) ----
-     Unlit until origins.ts adds .is-drawing: then the numerals strike one after another, the
-     tracks draw left to right year by year, and the steps come up in list order, --step apart, each
-     window striking as it arrives. .is-drawn is the resting state. */
-  :global(html.js-ignite) .start__lane::before {
+     Unlit only once origins.ts has armed the panel (.is-armed), so if that script never runs (no
+     module support, a failed load) the steps stay shown and the lines drawn. Then, when it adds
+     .is-drawing, the numerals strike one after another, the tracks draw left to right year by
+     year, and the steps come up in list order, --step apart, each window striking as it arrives.
+     .is-drawn is the resting state. */
+  :global(html.js-ignite) .is-armed .start__lane::before {
     transform: scaleX(0);
   }
-  :global(html.js-ignite) .start__lane::after {
+  :global(html.js-ignite) .is-armed .start__lane::after {
     opacity: 0.18;
   }
   /* The numerals stay readable before they strike: only their glow is off. */
-  :global(html.js-ignite) .start__num {
+  :global(html.js-ignite) .is-armed .start__num {
     text-shadow: none;
   }
-  :global(html.js-ignite) .start__step {
+  :global(html.js-ignite) .is-armed .start__step {
     opacity: 0;
     translate: 0 10px;
   }

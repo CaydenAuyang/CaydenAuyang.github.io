@@ -4,9 +4,11 @@
 //
 // Drawing: the moment the years' top comes a fifth of the way up the window, the panel gets
 // .is-drawing: the CSS strikes the numerals, draws the tracks year by year and brings the steps up
-// in list order. When the last step is up it gets .is-drawn, the resting state, where a light runs
-// along each line every few seconds (CSS). Once per page. While the panel is off screen or the tab
-// is hidden it gets .is-paused, which holds that light still. Under reduced motion (or if that
+// in list order. Until then it carries .is-armed, which the CSS needs before it hides anything, so
+// if this script never runs the panel stays drawn and lit. When the last step is up it gets
+// .is-drawn, the resting state, where a light runs along each line every few seconds (CSS). Once
+// per page. While the panel is off screen or the tab is hidden it gets .is-paused, which holds that
+// light still. Under reduced motion (or if that
 // setting changes) it is simply drawn.
 
 const html = document.documentElement;
@@ -21,10 +23,11 @@ if (panel && years && html.classList.contains('js-ignite')) {
   const pause = () => panel.classList.toggle('is-paused', !onScreen || document.hidden || reduce.matches);
   const drawn = () => {
     window.clearTimeout(timer);
-    panel.classList.remove('is-drawing');
+    panel.classList.remove('is-drawing', 'is-armed');
     panel.classList.add('is-drawn');
     pause();
   };
+  if (!reduce.matches) panel.classList.add('is-armed');
   const draw = () => {
     if (reduce.matches) return drawn();
     panel.classList.add('is-drawing');
