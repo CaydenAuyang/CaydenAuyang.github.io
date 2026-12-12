@@ -128,7 +128,7 @@ const lineParts: { text: string; lit: number | null }[] = [];
   if (rest) lineParts.push({ text: rest, lit: null });
 }
 // The small line, one fact per sentence ("Grew up in Hong Kong." / "Pomfret School, Class of 2027.").
-const factsOf = (text: string) => text.match(/[^.]+\./g)?.map((t) => t.trim()) ?? [text];
+const factsOf = (text: string) => text.split(/(?<=\.)\s+/).map((t) => t.trim()).filter(Boolean);
 // Every word of the small line must come through, whatever its punctuation.
 for (const text of [hero.small.text, 'Grew up in Hong Kong. Pomfret School', 'One fact', 'One. Two.']) {
   const kept = factsOf(text).join(' ');
