@@ -135,12 +135,16 @@ def build(N, seed):
     X, Y, Zp, n, b = X[order], Y[order], Zp[order], n[order], b[order]
     return X, Y, Zp, n, b
 
-meta_note = 'per-dot brightness from the photo\'s own light: lit skin 0.8 to 1, hair and shadows 0.45 to 0.7, the outline at least 0.75'
+meta_note = 'per-dot brightness from the photo\'s own light: 0.58 in the deepest shadow to 1 on the brightest skin, the outline at least 0.75'
 for name, N, seed in [('hi', 60000, 1), ('lo', 30000, 2), ('phone', 16000, 3)]:
     X, Y, Zp, n, b = build(N, seed)
     posScale = 1 / 30000
     pos = np.stack([X, Y, Zp], 1)
-    p16 = np.round(pos / posScale).astype(np.int16)
+    q = np.round(pos / posScale)
+    # Int16 holds +-32767: a figure wider or taller than about 1.09 would wrap round silently.
+    assert np.abs(q).max() <= 32767, f'positions out of Int16 range at posScale {posScale}: {np.abs(pos).max()}'
+    assert np.isfinite(pos).all() and np.isfinite(n).all(), 'NaN or infinite position or normal'
+    p16 = q.astype(np.int16)
     n8 = np.round(n * 127).astype(np.int8)
     b8 = np.round(b * 255).astype(np.uint8)
     buf = p16.tobytes() + n8.tobytes() + b8.tobytes()

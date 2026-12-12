@@ -24,7 +24,7 @@
    "itemSize": 1,
    "byteOffset": 540000,
    "normalized": true,
-   "note": "per-dot brightness from the photo's own light: lit skin 0.8 to 1, hair and shadows 0.45 to 0.7, the outline at least 0.75"
+   "note": "per-dot brightness from the photo's own light: 0.58 in the deepest shadow to 1 on the brightest skin, the outline at least 0.75"
   }
  ],
  "units": "figure height = 1.0. y = 0 at the crop line (mid-chest), y = 1 at the top of the hair. x to the viewer's right, z toward the viewer. Yaw axis at x = 0, z = 0.",
