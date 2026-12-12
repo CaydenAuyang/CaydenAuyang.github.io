@@ -99,7 +99,21 @@ console.log('\nMotion on');
   await page.waitForFunction(() => document.querySelector('#mission-panel')?.classList.contains('is-drawn'), null, { timeout: 8000 }).catch(() => {});
   check(allShown(await steps(page)), 'Where it started draws and every step ends up shown');
   check(allDrawn(await lanes(page)), 'and its lines are drawn');
+  // The wheel above starts Lenis's smooth scroll; on a slow runner it is still moving the page when
+  // the pointer arrives, so the step slides out from under it. Wait for the page to come to rest,
+  // then point, and nudge the pointer so hover is worked out against the settled layout.
+  await page.waitForFunction(
+    () =>
+      new Promise((resolve) => {
+        const y = window.scrollY;
+        setTimeout(() => resolve(window.scrollY === y), 300);
+      }),
+    null,
+    { timeout: 8000 },
+  );
   await page.locator('.start__step--ais').first().hover();
+  const at = await page.locator('.start__step--ais').first().boundingBox();
+  await page.mouse.move(at.x + at.width / 2 + 1, at.y + at.height / 2);
   await page.waitForTimeout(400);
   const dim = await page.evaluate(() => Number(getComputedStyle(document.querySelector('.start__step--wisers')).opacity));
   check(dim < 0.5, `pointing at an AI Simply step dims the Wisers steps (opacity ${dim})`);

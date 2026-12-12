@@ -545,9 +545,11 @@ const groups = years.map((year, k) => ({
     .start__lane {
       transition: opacity var(--dur-quick) var(--ease-out);
     }
-    .start__years:has(.start__step--ais:hover) :is(.start__step--wisers, .start__lane--wisers),
-    .start__years:has(.start__step--wisers:hover) :is(.start__step--ais, .start__lane--ais) {
-      opacity: 0.32;
+    /* !important so it also wins over the drawing's animations, which hold each step's opacity
+       until the panel is drawn; never while the steps still wait hidden (armed, not drawing). */
+    .start:is(.is-drawing, :not(.is-armed)) .start__years:has(.start__step--ais:hover) :is(.start__step--wisers, .start__lane--wisers),
+    .start:is(.is-drawing, :not(.is-armed)) .start__years:has(.start__step--wisers:hover) :is(.start__step--ais, .start__lane--ais) {
+      opacity: 0.32 !important;
     }
   }
 
