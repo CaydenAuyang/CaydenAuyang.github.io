@@ -99,3 +99,9 @@ Dated notes on what changed on the site.
 
 - Where it started: a new opening, about Cayden. It starts from loving tech for what it can do for people, then volunteering as a kid at the Hong Kong children's charity (teaching English through magic), building them the automation that started AI Simply, which led to the Civic AI Club, and ends on being hooked on building, one project after another.
 - To make room, the list's rows sit 2px tighter top and bottom side by side (6px, not 8). The panel still fits a 1280 x 720 screen, and Where it started is still one screen with `?snapshot` at 1440 x 900. Phones are unchanged apart from the longer opening.
+
+## 2026-12-11
+
+- The figure of light is rebuilt from the lantern photo already on the site (`tools/figure-photo/`): his real outline, square shoulders, neck, swept hair and face, with brows and smile shaded by the photo's own light. Same format and dot counts, so nothing else in the scene changed.
+- Hero: the name's letters rise in one by one; CAYDEN glows hot to amber, AUYANG is a cool outline filled with lit windows that switch fully on near a mouse pointer; "hear people" and "build tools" are lit in the line; the small line is a row of two facts. No words changed.
+- Where it started: the opening is a pull line (its first sentence) beside the rest; the steps sit under three outlined year numerals, with the AI Simply and Wisers lines running across the years. Same words and steps.

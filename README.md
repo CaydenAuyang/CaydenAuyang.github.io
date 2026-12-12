@@ -59,7 +59,7 @@ CI runs the same command on Linux in three parallel jobs: the build, types, acce
 | `src/world/timeline.ts`, `main.ts` | Scroll drives the scene; `main.ts` boots it after first paint. |
 | `src/world/interact.ts` | Every pointer, tap, drag and key the scene answers. It decides which presses belong to the world (never text or controls), and runs the figure's spring, drag and idle sway. |
 | `src/world/shaders/` | GLSL for every material. |
-| `public/figure/` | The figure of light, built from Cayden's turntable video: `figure-hi`, `figure-lo` and `figure-phone` (`.bin` with a `.json` describing it), exactly 60,000, 30,000 and 16,000 dots, one per particle on each tier. Each dot is 10 bytes (position, normal, brightness). Loaded as is, never resampled. |
+| `public/figure/` | The figure of light, built from the lantern photo already on the site (`tools/figure-photo/`, Dec 11 2026; before that, Cayden's turntable video): `figure-hi`, `figure-lo` and `figure-phone` (`.bin` with a `.json` describing it), exactly 60,000, 30,000 and 16,000 dots, one per particle on each tier. Each dot is 10 bytes (position, normal, brightness). Loaded as is, never resampled. |
 | `public/world/` | The fallback stills of the hero scene. |
 | `public/media/previews/` | The three project preview loops, MP4 and WebM, in desktop encodes and 720px-wide ones for smaller screens, with posters (`src/data/previews.json`). |
 | `public/intro/` | The intro's phone photos (two sizes each, the smaller for phones), the closed phone's still, and the logos. |
@@ -93,7 +93,8 @@ Every animation on the site. Two curves: `power3.out` for reveals and `power2.in
 | --- | --- | --- | --- |
 | Sky and stars fade in from black | on load | 0 to 700 ms | `timeline.ts` (intro), `sky.ts` |
 | Windows switch on in a wave, left to right | on load | 300 to 1,900 ms | `timeline.ts`, `skyline.ts` |
-| Hero name, line and small line wipe in | on load | at 600, 950 and 1,150 ms, 600 ms each | `timeline.ts`, `Hero.astro` |
+| Hero name: each letter rises out of a mask with a slight tilt, 40 ms apart; then the line and the small line wipe in, and the line's two lit phrases draw their underlines | on load | at 600, 950 and 1,150 ms; letters 900 ms each | `timeline.ts`, `Hero.astro` |
+| AUYANG's windows switch fully on near the pointer, like the city's | mouse or trackpad, near the name | every frame the pointer moves | `Hero.astro` |
 | A tenth of the lit windows stream up into the figure, which fills in as a scan from the crown down; those windows dim | on load | 1,600 to 3,400 ms | `timeline.ts`, `signal.ts` |
 | The intro jumps to its end | the first scroll, touch or key | at once | `timeline.ts` |
 | The canvas fades in over the page background | when the scene is ready | 600 ms | `base.css` |
@@ -120,8 +121,8 @@ Every animation on the site. Two curves: `power3.out` for reveals and `power2.in
 | The hint "Click anywhere in the city" ("Tap the city" on touch) fades in, then out after the first pulse, and stays away on later visits | after the intro; the first pulse | 400 ms | `Hero.astro`, `hero-hint.ts` |
 | Section headlines light up like neon tubes, letter by letter from the left, each striking with a flicker or two, then holding a faint glow in each word's color | the first time each headline comes into view | all lit within 700 ms; once per headline | `ignite.ts` (components and scripts), `base.css` |
 | Then the titles stay alive: one or two letters of a title, now and then the whole word, flicker off and on like a tired neon tube | while a title is on screen; never two titles at once; paused while the tab is hidden | 80 to 200 ms, every 4 to 10 s per title | `ignite.ts` (scripts) |
-| Where it started's two lines of light (AI Simply in window, Wisers in cool) draw down row by row, each stop striking like a neon tube as the light reaches it; a line's first stop sends out a ring | the first time the list comes a fifth of the way up the window | 220 ms a row, about 2 s in all; once per page | `origins.ts`, `StartPanel.astro` |
-| Then a light runs down each line and each stop flares as it passes | while the panel is on screen; paused while the tab is hidden | every 7 s, the Wisers line 1.4 s after the AI Simply line | `origins.ts` |
+| Where it started: the year numerals strike like neon one after another, the two lines (AI Simply in window, Wisers in cool) draw left to right year by year, and the steps rise in list order, each window striking | the first time the years come a fifth of the way up the window | 260 ms a year, 120 ms a step, about 1.6 s in all; once per page | `origins.ts`, `StartPanel.astro` |
+| Then a light runs along each line, year by year | while the panel is on screen; paused while the tab is hidden | every 7 s, the Wisers line 1.4 s after the AI Simply line | `origins.ts`, `StartPanel.astro` |
 | Pointing at a step brings its line forward and dims the other one | mouse or trackpad, in Where it started | 200 ms | `StartPanel.astro` |
 | Hovering or tapping one of the twelve archive columns brightens it, dims the rest and shows its topic and document count above it | hover or tap, in Experience | 200 ms | `interact.ts`, `signal.ts`, `Experience.astro` |
 | A playing project video tints the windows nearest it and the harbour reflections with its average color, up to 20% | while a video plays | sampled about 4 times a second off the main thread, eased over about 250 ms | `loop-video.ts`, `spill-worker.ts`, `spill.ts` |

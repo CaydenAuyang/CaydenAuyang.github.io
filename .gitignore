@@ -14,6 +14,7 @@ dist/
 *.HEIC
 tools/figure/input/
 tools/figure/work/
+tools/figure-photo/work/
 tools/previews/raw/
 
 # Computer and editor clutter.

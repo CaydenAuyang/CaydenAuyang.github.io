@@ -82,6 +82,8 @@ export const hero = {
     text: 'I study how institutions hear people, and build tools that help.',
     source: 'POSTER; CEX §3; CLUB §4',
   } satisfies Line,
+  // Phrases inside `line.text` the hero lights (Dec 11 2026): the first in window, the second in cool.
+  lineLit: ['hear people', 'build tools'] as [string, string],
   small: {
     text: 'Grew up in Hong Kong. Pomfret School, Class of 2027.',
     source: 'About Cayden (personal notes)',

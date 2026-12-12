@@ -5,6 +5,8 @@
 //   2. types         astro check (TypeScript in .astro and .ts files), then the browser code
 //                    again without Node's types (tsc -p tsconfig.client.json)
 //   3. a11y          scripts/check-a11y.mjs (axe, WCAG 2.2 A and AA)
+//      states        scripts/check-states.mjs (the hero and Where it started with motion, reduced
+//                    motion, snapshot and no module scripts; the stills match the figure)
 //   4. devices       scripts/devices.mjs (15 phone, tablet and desktop sizes, V4.md 8.9)
 //   5. budgets       scripts/budgets.mjs (JavaScript, the intro chunk, first load on a phone)
 // Steps 3 to 5 run against the build, served by scripts/serve.mjs on a free port, which this
@@ -74,6 +76,7 @@ if (built) {
   console.log(`\nServing ${outDir} at ${url}`);
   const env = { BASE: url };
   await step('a11y', node, ['scripts/check-a11y.mjs'], env);
+  await step('states', node, ['scripts/check-states.mjs'], env);
   await step('devices', node, ['scripts/devices.mjs', ...devicesArgs], env);
   if (webkit) await step('devices-webkit', node, ['scripts/devices.mjs', '--webkit', ...devicesArgs], env);
   await step('budgets', node, ['scripts/budgets.mjs', `--dist=${outDir}`, ...(lighthouse ? ['--lighthouse'] : [])], env);
