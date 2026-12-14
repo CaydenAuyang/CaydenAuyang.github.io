@@ -48,24 +48,24 @@
       "poster": "/media/previews/ourcityhealth-desktop-poster.webp"
     },
     "bytes": {
-      "mp4": 1775458,
-      "webm": 1781975,
-      "poster": 68870
+      "mp4": 1121073,
+      "webm": 942859,
+      "poster": 33102
     },
+    "liveUrl": "https://caydenauyang.github.io/OurCityHealth/new-york/",
+    "caption": "OurCityHealth's page for New York, scrolling from the city's name down its score, one line per issue. Recorded Dec 14, 2026.",
+    "demoData": false,
+    "recorded": "2026-12-14",
     "small": {
       "width": 720,
       "height": 450,
       "mp4": "/media/previews/ourcityhealth-desktop-720.mp4",
       "webm": "/media/previews/ourcityhealth-desktop-720.webm",
       "bytes": {
-        "mp4": 593670,
-        "webm": 578418
+        "mp4": 332249,
+        "webm": 459117
       }
-    },
-    "liveUrl": "https://caydenauyang.github.io/OurCityHealth/",
-    "caption": "OurCityHealth's demo globe, showing saved demo data (news dated 2014 to early 2024). Recorded Oct 23, 2026.",
-    "demoData": true,
-    "recorded": "2026-10-23"
+    }
   },
   {
     "id": "civicaiclub-desktop",

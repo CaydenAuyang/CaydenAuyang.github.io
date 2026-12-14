@@ -474,67 +474,77 @@ export const work = {
       previewId: 'ourcityhealth',
       name: 'OurCityHealth',
       role: { text: 'Founder, since November 2024', source: 'OCH §1, CV' },
-      lead: { text: 'A free dashboard that scores cities from what local news reports.', source: 'OCH §1, GHC' },
+      lead: {
+        text: 'A free site that shows, city by city, what official statistics say, what local news covers and what people search for.',
+        source: 'OurCityHealth README (Dec 13 2026), intro; live site, About',
+      },
       facts: [
-        { text: 'The demo shows saved scores from news dated 2014 to early 2024', source: 'OCH §1, REPO, GHC' },
         {
-          text: 'Built to analyze 1,000+ cities. The first run scored seven: Hong Kong, Shanghai, Shenzhen, Singapore, Tokyo, London and New York.',
-          source: 'OurCityHealth README (Cities scored; CesiumJS globe of 1,000+ cities); Common App activity 7; Cayden, Nov 1 2026',
+          text: 'Relaunched in December 2026 with 125 cities: 87 with official figures, 74 with search data and 7 with local news',
+          source: 'OurCityHealth README (Dec 13 2026), What it shows (data version 2026.12.0); live site, Status',
         },
-        { text: 'This fall: testing whether the news actually tracks how a city is doing', source: 'OCH §2, ISP' },
+        {
+          text: 'A voice appears for a city only where it passes public checks that are the same for every city',
+          source: 'OurCityHealth README (Dec 13 2026), Rules it keeps; live site, How it works',
+        },
+        {
+          text: 'No number on the site is written by a language model. Code computes each one from a public data file.',
+          source: 'OurCityHealth README (Dec 13 2026), Rules it keeps; live site, About',
+        },
       ],
       link: { label: 'Open the site', href: 'https://caydenauyang.github.io/OurCityHealth/' },
       code: { label: 'View the code', href: 'https://github.com/CaydenAuyang/OurCityHealth' },
-      caption: 'Saved demo data, news from 2014 to early 2024.',
-      // The technical write-up from the OurCityHealth README (Nov 1 2026), then the study.
+      caption: "New York's page on the live site.",
+      // The write-up follows the OurCityHealth README of Dec 13 2026 (the relaunch) and the live
+      // site's About and How it works pages, then the study that led to the rebuild.
       more: [
         {
           title: 'The problem.',
           text: {
-            text: "There's no standard, easy way to see how a city is doing and why it's changing. Consultancy reports go deep but cost six figures, cover a few hundred cities and come out once a year as PDFs. Raw news event data is free, but you have to build the whole pipeline yourself.",
-            source: 'OurCityHealth README, The Problem',
+            text: 'Official statistics are careful and slow. News is fast and chooses what to cover. Searches show what people want to know. None of them is the whole picture of how a city is doing, and I could not find one place to see all three side by side.',
+            source: 'Live site, About (Why three voices), Dec 2026',
           },
         },
         {
           title: 'What I built.',
           list: [
             {
-              text: 'A pipeline that reads news from 380,000+ outlets through GDELT and ranks every source on a four-tier credibility scale.',
-              source: 'OurCityHealth README, How It Works',
+              text: 'A page for each of 125 cities, covering up to nine issues. Each issue can show three lines: the official figure, the share of local news about it and the share of searches about it.',
+              source: 'OurCityHealth README (Dec 13 2026), What it shows',
             },
             {
-              text: 'Duplicate reports are grouped into single stories before anything is scored.',
-              source: 'OurCityHealth README, How It Works (PROCESS)',
+              text: 'Each line is drawn against its own average, so figures in different units share one chart.',
+              source: 'OurCityHealth README (Dec 13 2026), What it shows; live site, How it works',
             },
             {
-              text: 'Each city gets a 0 to 100 score on 12 dimensions, from housing and safety to cost of living, with the change since the last period, what drove it, and links to the articles behind it.',
-              source: 'OurCityHealth README, intro; The 12-Dimension Taxonomy',
+              text: 'Public checks decide what appears. Where a voice fails its checks, the page leaves it out and says why.',
+              source: 'OurCityHealth README (Dec 13 2026), Rules it keeps; live site, How it works',
             },
             {
-              text: 'A 3D globe of 1,000+ cities (CesiumJS), served by a FastAPI backend on PostgreSQL with PostGIS and TimescaleDB.',
-              source: "OurCityHealth README, What's Built (V2)",
+              text: 'A Python pipeline builds the data, about 1,600 static pages show it, and a monthly run refreshes it if every check passes.',
+              source: 'OurCityHealth README (Dec 13 2026), How it works',
             },
           ],
         },
         {
           title: 'How I built it.',
           text: {
-            text: 'I made the core design decisions myself: the 12 dimensions, the four-tier source ranking, and a fixed, structured format for the AI scoring step, so its output stays consistent from one run to the next and every claim traces back to its sources. I built the code with AI coding tools in Cursor. My job was deciding what to build, testing what came back and fixing what was broken.',
-            source: 'OurCityHealth README, How I built this',
+            text: 'I made the decisions: which issues to cover, the three voices, every publishing check and its threshold, and the rule that no language model writes a number. I built the code with AI coding agents. My job was deciding what to build, setting the checks, testing what came back and fixing what was wrong.',
+            source: 'OurCityHealth README (Dec 13 2026), How I built this',
           },
         },
         {
           title: 'What I took away.',
           text: {
-            text: 'The hardest decisions were judgment calls: which reports are really one story, and how much to trust each source. Every time I find the main message in the data, the next question is how much weight it really deserves.',
-            source: 'Cayden, Nov 5 2026 (UC PIQ 6 draft, Nov 3; UW draft, Nov 2)',
+            text: 'In the first version, the hardest decisions were judgment calls: which reports are really one story, and how much to trust each source. Every time I find the main message in the data, the next question is how much weight it really deserves.',
+            source: 'Cayden, Nov 5 2026 (UC PIQ 6 draft, Nov 3; UW draft, Nov 2); "In the first version" added Dec 14 2026 after the relaunch',
           },
         },
         {
           head: { bold: 'Measuring What Matters', rest: '(independent study, fall 2026)' },
           text: {
-            text: "I'm comparing official statistics with informal signals (local news, search trends and social media) for Hong Kong, New York and London across about two decades. Before any category counts, I hand-code a sample and check the AI's labels against it. Two faculty mentors advise the study, and it runs through the end of the fall term.",
-            source: 'OCH §2, ISP, METH, ISC',
+            text: 'The first versions scored seven cities from news coverage alone. This study tested that idea: I compared official statistics with local news and Google searches for Hong Kong, New York and London, with the plan posted before any outcome data were collected. News and searches followed the official figures only loosely, so I rebuilt the site around the official figures. Two faculty mentors advised the study.',
+            source: 'measuring-what-matters README (Nov 18 2026); OurCityHealth README (Dec 13 2026), Where it came from; OurCityHealth README (Nov 1 2026), Cities scored; OCH §2, ISP',
           },
         },
       ],

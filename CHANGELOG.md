@@ -105,3 +105,9 @@ Dated notes on what changed on the site.
 - The figure of light is rebuilt from the lantern photo already on the site (`tools/figure-photo/`): his real outline, square shoulders, neck, swept hair and face, with brows and smile shaded by the photo's own light. Same format and dot counts, so nothing else in the scene changed.
 - Hero: the name's letters rise in one by one; CAYDEN glows hot to amber, AUYANG is a cool outline filled with lit windows that switch fully on near a mouse pointer; "hear people" and "build tools" are lit in the line; the small line is a row of two facts. No words changed.
 - Where it started: the opening is a pull line (its first sentence) beside the rest; the steps sit under three outlined year numerals, with the AI Simply and Wisers lines running across the years. Same words and steps.
+
+## 2026-12-14
+
+- OurCityHealth: the section now describes the site as relaunched on December 13. It shows official statistics, local news coverage and searches side by side for 125 cities, in place of the news-only scores for seven cities. The three facts, the More write-up and the Measuring What Matters note are rewritten from the new README and the live site. The study note no longer says a sample was hand-coded, which the study's own README says did not happen.
+- In OurCityHealth's More, "What I took away" keeps Cayden's words and now opens with "In the first version". The write-up is the same length as before.
+- The OurCityHealth preview clip is recorded again from the live site (New York's page, December 14), with new 720px encodes. `tools/previews/record.mjs` records it by scrolling, and each clip can carry its own recording date.

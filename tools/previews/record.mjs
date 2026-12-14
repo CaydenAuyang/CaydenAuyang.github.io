@@ -120,65 +120,26 @@ const SITES = {
 
   ourcityhealth: {
     project: 'OurCityHealth',
-    url: 'https://caydenauyang.github.io/OurCityHealth/',
+    // The site relaunched on Dec 13, 2026. The clip scrolls New York's page: the title, then the
+    // score, where each issue has a line for the official figure.
+    url: 'https://caydenauyang.github.io/OurCityHealth/new-york/',
+    recorded: { on: '2026-12-14', label: 'Dec 14, 2026' },
     caption: {
-      desktop: `OurCityHealth's demo globe, showing saved demo data (news dated 2014 to early 2024). Recorded ${RECORDED_LABEL}.`,
-      phone: `OurCityHealth's demo globe on a phone, showing saved demo data (news dated 2014 to early 2024). Recorded ${RECORDED_LABEL}.`,
+      desktop: "OurCityHealth's page for New York, scrolling from the city's name down its score, one line per issue. Recorded Dec 14, 2026.",
+      phone: "OurCityHealth's page for New York on a phone, scrolling from the city's name down its score. Recorded Dec 14, 2026.",
     },
-    demoData: true,
-    flags: [/sub-?\s?50\s?ms/i, /380,?000/i, /outlets/i, /weekly update/i, /investor/i],
+    flags: [],
     imageFlags: [],
-    camera: {
-      // [lon, lat, height in metres], straight down. Zooms toward Hong Kong and back out.
-      desktop: { from: [106, 21, 16_500_000], to: [113.5, 22.8, 7_000_000] },
-      phone: { from: [110, 19, 23_000_000], to: [114, 22.5, 10_000_000] },
-    },
-    async prepare(page, framing) {
-      await page.waitForFunction(() => window.Cesium && window.Cesium.Scene, null, { timeout: 60000 });
-      // Grab the Cesium scene the app creates by wrapping Scene.prototype.render.
-      await page.evaluate(() => {
-        const C = window.Cesium;
-        const orig = C.Scene.prototype.render;
-        C.Scene.prototype.render = function (...a) { window.__scene = this; return orig.apply(this, a); };
-      });
-      await page.waitForFunction(() => window.__scene, null, { timeout: 60000 });
+    scrollEnd: { desktop: 900, phone: 1100 },
+    virtualTime: true, // the score draws itself with timed scripts: step their clock with the frames
+    async prepare(page) {
+      await page.waitForLoadState('load');
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(4000);
-      // Dismiss the "About the data you see here" popup.
-      const gotIt = page.getByRole('button', { name: /got it/i });
-      await gotIt.waitFor({ timeout: 20000 }).then(() => gotIt.click()).catch(() => {});
-      await page.waitForTimeout(800);
-      if (framing === 'phone') {
-        // The city list covers half the globe on a phone; close it.
-        await page.getByRole('button', { name: /close sidebar/i }).click().catch(() => {});
-        await page.waitForTimeout(800);
-      }
-      // Warm the imagery tiles along the whole path.
-      for (let i = 0; i <= 12; i++) {
-        await this.pose(page, (DURATION / 2) * (i / 12), framing);
-        await waitForTiles(page);
-      }
-      await this.pose(page, 0, framing);
-      await waitForTiles(page);
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(2500);
+      // Scroll through once so every stave in the clip has drawn before the first frame.
+      await preScroll(page, 2200);
     },
-    async pose(page, t, framing) {
-      const { from, to } = this.camera[framing];
-      const p = pingPong(t);
-      const lon = lerp(from[0], to[0], p);
-      const lat = lerp(from[1], to[1], p);
-      const h = Math.exp(lerp(Math.log(from[2]), Math.log(to[2]), p)); // zoom feels even in log space
-      await page.evaluate(([lon, lat, h]) => {
-        const s = window.__scene, C = window.Cesium;
-        s.camera.setView({
-          destination: C.Cartesian3.fromDegrees(lon, lat, h),
-          orientation: { heading: 0, pitch: C.Math.toRadians(-90), roll: 0 },
-        });
-        s.requestRender && s.requestRender();
-      }, [lon, lat, h]);
-      await nextFrames(page, 2);
-      await waitForTiles(page);
-    },
+    pose: scrollPose,
   },
 
   civicaiclub: {
@@ -492,7 +453,7 @@ function encode(siteId, framing) {
     liveUrl: site.url,
     caption: site.caption[framing],
     demoData: !!site.demoData,
-    recorded: RECORDED_ON,
+    recorded: site.recorded?.on ?? RECORDED_ON,
   };
 }
 
