@@ -111,3 +111,7 @@ Dated notes on what changed on the site.
 - OurCityHealth: the section now describes the site as relaunched on December 13. It shows official statistics, local news coverage and searches side by side for 125 cities, in place of the news-only scores for seven cities. The three facts, the More write-up and the Measuring What Matters note are rewritten from the new README and the live site. The study note no longer says a sample was hand-coded, which the study's own README says did not happen.
 - In OurCityHealth's More, "What I took away" keeps Cayden's words and now opens with "In the first version". The write-up is the same length as before.
 - The OurCityHealth preview clip is recorded again from the live site (New York's page, December 14), with new 720px encodes. `tools/previews/record.mjs` records it by scrolling, and each clip can carry its own recording date.
+
+## 2026-12-18
+
+- OurCityHealth: the city counts now match the live site (139 cities with a page, 89 with search data).

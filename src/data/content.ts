@@ -480,8 +480,8 @@ export const work = {
       },
       facts: [
         {
-          text: 'Relaunched in December 2026 with 125 cities: 87 with official figures, 74 with search data and 7 with local news',
-          source: 'OurCityHealth README (Dec 13 2026), What it shows (data version 2026.12.0); live site, Status',
+          text: 'Relaunched in December 2026, now 139 cities: 87 with official figures, 89 with search data and 7 with local news',
+          source: 'OurCityHealth README (Dec 18 2026), What it shows (data version 2026.12.0); live site, Status',
         },
         {
           text: 'A voice appears for a city only where it passes public checks that are the same for every city',
@@ -509,7 +509,7 @@ export const work = {
           title: 'What I built.',
           list: [
             {
-              text: 'A page for each of 125 cities, covering up to nine issues. Each issue can show three lines: the official figure, the share of local news about it and the share of searches about it.',
+              text: 'A page for each of 139 cities, covering up to nine issues. Each issue can show three lines: the official figure, the share of local news about it and the share of searches about it.',
               source: 'OurCityHealth README (Dec 13 2026), What it shows',
             },
             {
