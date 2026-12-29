@@ -564,7 +564,7 @@ export const work = {
       role: { text: 'Founder and president, Pomfret School', source: 'CLUB §2' },
       lead: { text: 'School offices bring us a problem. Students build the tool and hand it over.', source: 'CLUB §8, CTX' },
       facts: [
-        { text: '40+ members, 8 cases this year', source: 'CLUB §2; CLUB §1, §4; civicaiclub numbers.json, Oct 30 2026' },
+        { text: '40+ members, 9 faculty cases and 2 external clients', source: 'CLUB §2; case count: Cayden, Dec 29 2026 (9 and 2 external)' },
         {
           text: '3 tools delivered in October',
           source: 'civicaiclub numbers.json tools-delivered (AutoPlanner, Music Studio, Project: Pomfret sorting), Oct 30 2026',
@@ -579,7 +579,7 @@ export const work = {
         {
           list: [
             { text: '40+ members.', source: 'CLUB §2' },
-            { text: 'Eight cases this school year, each for a different school office.', source: 'CLUB §1, §4' },
+            { text: 'Nine faculty cases this school year across eight departments, plus two for external clients.', source: 'Cayden, Dec 29 2026 (9 and 2 external); 8 departments: Cayden, Dec 14 2026' },
             {
               text: 'Three tools delivered in October: a weekly planner for the CLC Supported Study Hall, a lesson and booking portal for the Music Department, and a group sorter for Project: Pomfret.',
               source: 'CLUB §4 A, B; civicaiclub cases a, b, f',
