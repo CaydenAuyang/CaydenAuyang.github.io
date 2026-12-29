@@ -164,6 +164,8 @@ const lanterns = (() => {
       const swayDur = 5 + rnd() * 5;
       const flicker = 1.6 + rnd() * 2.4;
       const drift = (rnd() - 0.5) * 18;
+      // Which of the four papers (public/world/lanterns.webp): amber, red, gold, orange, in turn.
+      const v = (k * 3 + d) % 4;
       out.push({
         style: [
           `--x: ${x.toFixed(2)}%`,
@@ -176,6 +178,7 @@ const lanterns = (() => {
           `--flicker: ${flicker.toFixed(2)}s`,
           `--drift: ${drift.toFixed(1)}vw`,
           `--glow: ${depth.glow}`,
+          `--v: ${v}`,
         ].join('; '),
         front: d === 2 && i % 2 === 0,
         far: d === 0,
@@ -222,8 +225,8 @@ const vars = [
             loading="lazy"
             decoding="async"
           />
-          <span class="hero__lamp-glow" data-lamp-glow></span>
         </div>
+        <span class="hero__lamp-glow" data-lamp-glow></span>
       </div>
     </div>
 
@@ -323,7 +326,7 @@ const vars = [
       left: calc(68% - 24px) !important;
       top: calc(20% - 30px) !important;
       width: 48px !important;
-      height: 61px !important;
+      height: 64px !important;
       transform: none !important;
     }
     [data-name-line],
@@ -343,16 +346,18 @@ const vars = [
         left: calc(64% - 29px) !important;
         top: calc(22% - 37px) !important;
         width: 58px !important;
-        height: 74px !important;
+        height: 78px !important;
       }
     }
   }
 
   /* ---- The sky lanterns ----
-     Paper lanterns lit from a flame at the bottom: a warm core low in the body, red-orange paper,
-     a dark rim at the base, and a soft halo around each. They rise from the waterline (the
-     horizon) to above the top of the screen, swaying, and flicker a little. Far ones are dimmer
-     and slightly soft. With motion off they stand still where they are. */
+     Rendered rice-paper lanterns (tools/lanterns: a 3D model with paper panels, glued seams,
+     creases, a bamboo ring with cross wires and a burning fuel cell, seen a little from below so
+     the flame shows in the mouth). Four papers in one image, each lantern showing one (--v). A
+     soft halo round each breathes with the flame, by opacity only, so phones keep it smooth.
+     They rise from the waterline (the horizon) to above the top of the screen, swaying. Far ones
+     are dimmer and slightly soft. With motion off they stand still where they are. */
   .hero__sky {
     position: absolute;
     inset: 0;
@@ -363,7 +368,7 @@ const vars = [
     left: var(--x);
     top: calc(var(--sky-top) * var(--world-h) + 2%);
     width: var(--s);
-    height: calc(var(--s) * 1.28);
+    height: calc(var(--s) * 1.34);
     margin-left: calc(var(--s) / -2);
     /* Where it stands when nothing moves (reduced motion, snapshot, print): part way up its climb,
        the same place the moving one starts from at load. */
@@ -376,26 +381,28 @@ const vars = [
     z-index: 2;
   }
   .lantern--far {
-    filter: blur(0.4px);
+    filter: blur(0.35px);
   }
   .lantern__sway {
     position: absolute;
     inset: 0;
     animation: lantern-sway var(--sway-dur) ease-in-out var(--delay) infinite alternate;
   }
+  /* The halo: warm light on the night air, brightest low down where the flame is. */
+  .lantern__sway::before {
+    content: '';
+    position: absolute;
+    inset: -90% -150% -60%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side at 50% 56%, rgb(255 170 80 / 0.3), rgb(255 130 50 / 0.09) 45%, rgb(255 120 40 / 0) 100%);
+    opacity: calc(0.45 + 0.55 * var(--glow));
+    animation: lantern-flicker var(--flicker) ease-in-out var(--delay) infinite alternate;
+  }
   .lantern__body {
     position: absolute;
     inset: 0;
-    border-radius: 46% 46% 36% 36% / 34% 34% 24% 24%;
-    background:
-      radial-gradient(ellipse 58% 46% at 50% 80%, #fff4d2 0%, #ffd27f 30%, rgb(255 150 70 / 0) 72%),
-      linear-gradient(to bottom, #b8361a 0%, #e0602a 48%, #f39445 100%);
-    box-shadow:
-      inset 0 calc(var(--s) * -0.06) 0 0 rgb(70 20 8 / 0.75),
-      0 0 calc(var(--s) * 0.7) calc(var(--s) * 0.12) rgb(255 150 60 / calc(0.42 * var(--glow))),
-      0 0 calc(var(--s) * 2.4) calc(var(--s) * 0.5) rgb(255 120 40 / calc(0.16 * var(--glow)));
-    opacity: calc(0.55 + 0.45 * var(--glow));
-    animation: lantern-flicker var(--flicker) ease-in-out var(--delay) infinite alternate;
+    background: url('/world/lanterns.webp') calc(var(--v) * 100% / 3) 0 / 400% 100% no-repeat;
+    opacity: calc(0.6 + 0.4 * var(--glow));
   }
   @keyframes lantern-rise {
     0% {
@@ -421,27 +428,28 @@ const vars = [
       transform: translateX(calc(var(--sway) * 0.5)) rotate(4deg);
     }
   }
+  /* The flame breathing: the halo dims and swells a little, never the paper's pixels. */
   @keyframes lantern-flicker {
     0%,
     40% {
-      filter: brightness(1);
+      opacity: calc(0.45 + 0.55 * var(--glow));
     }
     55% {
-      filter: brightness(1.18);
+      opacity: calc(0.62 + 0.38 * var(--glow));
     }
     70% {
-      filter: brightness(0.92);
+      opacity: calc(0.34 + 0.5 * var(--glow));
     }
     100% {
-      filter: brightness(1.08);
+      opacity: calc(0.52 + 0.48 * var(--glow));
     }
   }
   :global(html[data-motion='off']) .lantern,
   :global(html[data-motion='off']) .lantern__sway,
-  :global(html[data-motion='off']) .lantern__body,
+  :global(html[data-motion='off']) .lantern__sway::before,
   :global(html[data-snapshot]) .lantern,
   :global(html[data-snapshot]) .lantern__sway,
-  :global(html[data-snapshot]) .lantern__body {
+  :global(html[data-snapshot]) .lantern__sway::before {
     animation-play-state: paused;
   }
   /* They come up with the sky in the intro. */
@@ -465,7 +473,7 @@ const vars = [
     left: calc(68% - 24px);
     top: calc(20% - 30px);
     width: 48px;
-    height: 61px;
+    height: 64px;
     transform-origin: 50% 50%;
     pointer-events: none;
   }
@@ -474,7 +482,7 @@ const vars = [
       left: calc(64% - 29px);
       top: calc(22% - 37px);
       width: 58px;
-      height: 74px;
+      height: 78px;
     }
   }
   .hero__lamp-bob {
@@ -499,17 +507,15 @@ const vars = [
     position: absolute;
     inset: -70% -90%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 170 80 / 0.42), rgb(255 130 50 / 0.16) 48%, rgb(255 120 40 / 0) 100%);
+    background: radial-gradient(closest-side, rgb(255 170 80 / 0.32), rgb(255 130 50 / 0.1) 48%, rgb(255 120 40 / 0) 100%);
   }
+  /* The photo shows through in the paper's own shape (public/world/lantern-mask.png). */
   .hero__lamp-frame {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    border-radius: 46% 46% 36% 36% / 34% 34% 24% 24%;
-    box-shadow:
-      0 0 0 1px rgb(255 196 120 / 0.55),
-      0 0 40px 6px rgb(255 150 60 / 0.4);
-    /* Safari clips a scaled, rounded box with overflow only once it has its own layer. */
+    -webkit-mask: url('/world/lantern-mask.png') 0 0 / 100% 100% no-repeat;
+    mask: url('/world/lantern-mask.png') 0 0 / 100% 100% no-repeat;
+    /* Safari masks a scaled box cleanly only once it has its own layer. */
     isolation: isolate;
   }
   .hero__lamp-photo {
@@ -520,16 +526,14 @@ const vars = [
     object-fit: cover;
     object-position: 50% 24%;
   }
+  /* The paper: the same rendered lantern as the sky's, drawn big, ring, wires and flame included. */
   .hero__lamp-glow {
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(ellipse 58% 46% at 50% 80%, #fff4d2 0%, #ffd27f 30%, rgb(255 150 70 / 0) 72%),
-      linear-gradient(to bottom, #b8361a 0%, #e0602a 48%, #f39445 100%);
-    box-shadow: inset 0 0 0 0 rgb(70 20 8 / 0.75);
+    background: url('/world/lantern-lamp.webp') 0 0 / 100% 100% no-repeat;
   }
   /* No photo (not here yet, or it failed): the paper stays, so it never opens onto an empty frame. */
-  .hero__lamp-frame:global(.is-paper) .hero__lamp-glow {
+  .hero__lamp-frame:global(.is-paper) + .hero__lamp-glow {
     opacity: 1 !important;
   }
 

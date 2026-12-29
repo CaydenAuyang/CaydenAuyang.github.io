@@ -43,16 +43,16 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     const r = lamp.getBoundingClientRect();
     rest = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
   };
-  /** The opened lantern: centered, most of the stage's height, in the lantern's 1 : 1.28 shape. */
+  /** The opened lantern: centered, most of the stage's height, in the lantern's 1 : 1.34 shape. */
   const open = () => {
     const W = stage.clientWidth;
     const H = stage.clientHeight;
     const stack = html.dataset.layout === 'stack';
     let h = H * (stack ? 0.54 : 0.68);
-    let w = h / 1.28;
+    let w = h / 1.34;
     if (w > W * 0.86) {
       w = W * 0.86;
-      h = w * 1.28;
+      h = w * 1.34;
     }
     return { w, h, x: (W - w) / 2, y: H * (stack ? 0.39 : 0.47) - h / 2 };
   };
@@ -109,7 +109,6 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     // The paper burns through to the photo from the flame up.
     .fromTo(glow, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0.3)
     .fromTo(halo, { opacity: 1, scale: 1 }, { opacity: 0.55, scale: 0.72, duration: 0.5 }, 0.2)
-    .fromTo(frame, { boxShadow: '0 0 0 1px rgba(255,196,120,0.55), 0 0 40px 6px rgba(255,150,60,0.4)' }, { boxShadow: '0 0 0 1px rgba(255,196,120,0.4), 0 0 90px 10px rgba(255,140,50,0.28)', duration: 0.5 }, 0.3)
     // The name parts to the sides, clear of the opened lantern; the lines go first.
     .to(fades, { opacity: 0, y: -24, duration: 0.18, stagger: 0.04 }, 0)
     .fromTo(lines[0] ?? {}, { xPercent: 0 }, { xPercent: () => aside(0), duration: 0.6, ease: 'power2.inOut' }, 0.04)
