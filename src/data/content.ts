@@ -212,13 +212,13 @@ export const mission = {
     },
     {
       year: '2025',
-      text: 'Founded the Civic AI Club at Pomfret',
-      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); on the AI Simply line: aisimply.co About',
+      text: 'Founded the Civic AI Club at Pomfret: 10+ cases',
+      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); case count: Cayden, Dec 29 2026 (10+)',
     },
     {
       year: '2026',
-      text: 'Civic Exchange, which started as an AI Simply client',
-      source: 'Common App Additional Information; aisimply.co case study, Aug 31 2026',
+      text: 'AI adoption work delivered for Civic Exchange',
+      source: 'Cayden, Dec 29 2026 (delivered for Civic Exchange); aisimply.co case study, Aug 31 2026; Experience: Civic Exchange',
     },
   ] satisfies OriginYear[] as OriginYear[],
 };
