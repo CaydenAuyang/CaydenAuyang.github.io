@@ -566,8 +566,8 @@ export const work = {
       facts: [
         { text: '40+ members, 9 faculty cases and 2 external clients', source: 'CLUB §2; case count: Cayden, Dec 29 2026 (9 and 2 external)' },
         {
-          text: '3 tools delivered in October',
-          source: 'civicaiclub numbers.json tools-delivered (AutoPlanner, Music Studio, Project: Pomfret sorting), Oct 30 2026',
+          text: '4 tools delivered',
+          source: 'Cayden, Dec 29 2026 (yes to 4); cases A, B, F, G delivered: Cayden, Dec 11 2026',
         },
         { text: 'Student teams working with 3 local organizations', source: 'Common App activity 1 ("3 community clients"); civicaiclub clients.json' },
       ],
@@ -581,8 +581,8 @@ export const work = {
             { text: '40+ members.', source: 'CLUB §2' },
             { text: 'Nine faculty cases this school year across eight departments, plus two for external clients.', source: 'Cayden, Dec 29 2026 (9 and 2 external); 8 departments: Cayden, Dec 14 2026' },
             {
-              text: 'Three tools delivered in October: a weekly planner for the CLC Supported Study Hall, a lesson and booking portal for the Music Department, and a group sorter for Project: Pomfret.',
-              source: 'CLUB §4 A, B; civicaiclub cases a, b, f',
+              text: 'Four tools delivered: a weekly planner for the CLC Supported Study Hall, a lesson and booking portal for the Music Department, a group sorter for Project: Pomfret, and a seating and waiter planner for seated meals.',
+              source: 'CLUB §4 A, B; civicaiclub cases a, b, f; case G (seated meals, delivered): Cayden, Dec 11 2026',
             },
             {
               text: 'We reached out to more than 50 local organizations. Seven said they were interested, and student teams are working with three of them.',
