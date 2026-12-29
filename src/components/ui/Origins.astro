@@ -234,6 +234,19 @@ if (!fixed || rolls.some((r) => !r)) fail(`the years (${years.map((y) => y.year)
   /* On paper, the plain list again, wherever the page was scrolled to: every word lit, every year
      with its line. (!important over the scroll script's inline opacities and transforms.) */
   @media print {
+    /* Close enough that the last year doesn't go to a page of its own. */
+    .origins .origins__years {
+      margin-top: var(--space-4);
+    }
+    .origins__list {
+      gap: var(--space-2);
+    }
+    .origins__when {
+      font-size: 56px;
+    }
+    .origins__step {
+      break-inside: avoid;
+    }
     :global(.is-armed) .origins__w {
       opacity: 1;
     }
