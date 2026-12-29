@@ -50,8 +50,8 @@ CI runs the same command on Linux in three parallel jobs: the build, types, acce
 | `src/components/sections/` | One component per section, in page order: Hero, Mission (Where it started), Experience (Civic Exchange, then Wisers), Work, Contact. |
 | `src/components/intro/` | The intro module between Hero and Where it started: `Intro.astro` (the phone's stage, the greeting card, the no-WebGL still) and `LogoStrip.astro` ("Worked with"). |
 | `src/intro/` | The intro's scripts: `card-drag.ts`, and `phone/`, loaded only when the module is near (`index.ts` runs it: render on demand, context loss; `device.ts`, `materials.ts`, `screens.ts`, `controls.ts`, `entrance.ts`). |
-| `src/components/ui/` | Where it started's panel (`StartPanel.astro`), per-word title colors (`title.ts`), the preview video, the More toggle, external links. |
-| `src/scripts/` | The page's own scripts: the held Wisers block, Where it started's two lines (`origins.ts`), the laser cursor (`laser.ts`), the menu, More panels, videos, the lift indicator, the clocks. |
+| `src/components/ui/` | Where it started's opening and years (`Origins.astro`), per-word title colors (`title.ts`), the preview video, the More toggle, external links. |
+| `src/scripts/` | The page's own scripts: the held Wisers block, the hero's opening lantern (`hero-lantern.ts`), Where it started's words and odometer (`origins.ts`), the laser cursor (`laser.ts`), the menu, More panels, videos, the lift indicator, the clocks. |
 | `src/world/shapes/` | The Wisers pictures (a feed, a shoe, a screen agent), drawn as SVG paths in code and sampled at one fixed spacing. |
 | `src/world/contract.ts` | The one interface the world, the signal and the timeline use to talk to each other, plus the hero's screen anchors. |
 | `src/world/renderer.ts` and the files beside it | The world: tiers, camera path, sky, Peak, skyline (windows lit by a shared hash rule in `windows.ts`), harbour. |
@@ -93,9 +93,7 @@ Every animation on the site. Two curves: `power3.out` for reveals and `power2.in
 | --- | --- | --- | --- |
 | Sky and stars fade in from black | on load | 0 to 700 ms | `timeline.ts` (intro), `sky.ts` |
 | Windows switch on in a wave, left to right | on load | 300 to 1,900 ms | `timeline.ts`, `skyline.ts` |
-| Hero name: each letter rises out of a mask with a slight tilt, 40 ms apart; then the line and the small line wipe in, and the line's two lit phrases draw their underlines | on load | at 600, 950 and 1,150 ms; letters 900 ms each | `timeline.ts`, `Hero.astro` |
-| AUYANG's windows switch fully on near the pointer, like the city's | mouse or trackpad, near the name | every frame the pointer moves | `Hero.astro` |
-| A tenth of the lit windows stream up into the figure, which fills in as a scan from the crown down; those windows dim | on load | 1,600 to 3,400 ms | `timeline.ts`, `signal.ts` |
+| Hero name: each letter rises out of a mask, 45 ms apart; then the line and the small line come up | on load | at 600, 950 and 1,150 ms; letters 1,100 ms each | `timeline.ts`, `Hero.astro` |
 | The intro jumps to its end | the first scroll, touch or key | at once | `timeline.ts` |
 | The canvas fades in over the page background | when the scene is ready | 600 ms | `base.css` |
 | The camera moves along the skyline | scroll, every section | eased into each section's view, once (the long moves into More work and Contact are not eased twice); headings use capped tangents, so the camera never swings past a stop; Wisers holds near Experience's, drifting slightly | `timeline.ts`, `camera-path.ts` |
@@ -103,7 +101,8 @@ Every animation on the site. Two curves: `power3.out` for reveals and `power2.in
 | Project highlights: a brightness wave (OurCityHealth), three small clusters (AI Simply), one low-rise block (Civic AI Club) | scroll, each project | fades in and out across the stop | `skyline.ts` |
 | Civic Exchange holds while you read it, the twelve columns standing still above the skyline | scroll, `wide` layout | about 70vh, in a CSS sticky frame | `Experience.astro` |
 | Each project pins while you read it | scroll, `wide` layout | about 150vh a project, the video playing throughout | `timeline.ts` |
-| The hero text fades as it scrolls up toward the figure | scroll, phones | gone before it reaches the figure's bottom edge | `timeline.ts` |
+| Twenty paper lanterns rise from the harbour behind the name, swaying and flickering | always, in the hero | 36 to 110 s a climb | `Hero.astro` (CSS) |
+| The hero holds while one lantern grows into the lantern photo and the name parts to the sides (its paper stays if the photo hasn't loaded) | scroll, the hero | 120% of a window of scroll, in a CSS sticky stage | `hero-lantern.ts`, `Hero.astro` |
 | The intro phone arrives closed, the vertical photo on its cover, and turns from a tilt to its closed display pose; then it floats. A hint under it says "Click to open" ("Tap to open" on touch) until the first open | once, when 40% of it is in view | after 0.6 s, a 1.4 s turn; the float is ±4 px and ±2° over 6 s, a CSS transform | `src/intro/phone/entrance.ts` |
 | Dragging the phone turns it live in every direction (the drawn phone follows the drag through a critically damped spring, 60 ms), with inertia on release; a click or tap opens or closes it like a book, turning a quarter into landscape to face you; open, it folds shut by itself, and it eases back to the display pose for its state | drag (a mouse after 4 px; horizontal on touch, so vertical swipes scroll); click or tap; Enter or Space | 1.4 s to fold; shut after 6 s without input or when it leaves the screen; back after 4 s without input | `src/intro/phone/controls.ts` |
 | The greeting card pulls away from its place and springs back | drag | up to 120px (80px, horizontal only, on phones) | `src/intro/card-drag.ts` |
@@ -121,9 +120,8 @@ Every animation on the site. Two curves: `power3.out` for reveals and `power2.in
 | The hint "Click anywhere in the city" ("Tap the city" on touch) fades in, then out after the first pulse, and stays away on later visits | after the intro; the first pulse | 400 ms | `Hero.astro`, `hero-hint.ts` |
 | Section headlines light up like neon tubes, letter by letter from the left, each striking with a flicker or two, then holding a faint glow in each word's color | the first time each headline comes into view | all lit within 700 ms; once per headline | `ignite.ts` (components and scripts), `base.css` |
 | Then the titles stay alive: one or two letters of a title, now and then the whole word, flicker off and on like a tired neon tube | while a title is on screen; never two titles at once; paused while the tab is hidden | 80 to 200 ms, every 4 to 10 s per title | `ignite.ts` (scripts) |
-| Where it started: the year numerals strike like neon one after another, the two lines (AI Simply in window, Wisers in cool) draw left to right year by year, and the steps rise in list order, each window striking | the first time the years come a fifth of the way up the window | 260 ms a year, 120 ms a step, about 1.6 s in all; once per page | `origins.ts`, `StartPanel.astro` |
-| Then a light runs along each line, year by year | while the panel is on screen; paused while the tab is hidden | every 7 s, the Wisers line 1.4 s after the AI Simply line | `origins.ts`, `StartPanel.astro` |
-| Pointing at a step brings its line forward and dims the other one | mouse or trackpad, in Where it started | 200 ms | `StartPanel.astro` |
+| Where it started: the opening's first sentence lights up word by word | scroll, as it comes up the window | tied to the scroll | `origins.ts`, `Origins.astro` |
+| Then the year holds and rolls like an odometer, 2024 to 2026, one line at a time | scroll | 140% of a window of scroll, in a CSS sticky frame | `origins.ts`, `Origins.astro` |
 | Hovering or tapping one of the twelve archive columns brightens it, dims the rest and shows its topic and document count above it | hover or tap, in Experience | 200 ms | `interact.ts`, `signal.ts`, `Experience.astro` |
 | A playing project video tints the windows nearest it and the harbour reflections with its average color, up to 20% | while a video plays | sampled about 4 times a second off the main thread, eased over about 250 ms | `loop-video.ts`, `spill-worker.ts`, `spill.ts` |
 | The Wisers feed drifts upward; the screen agent loops: five boxes draw around its interface, a dotted path joins them, a small cursor travels it and clicks each | while shown | the feed slowly; the agent every 6 s | `signal.ts`, `shapes/` |

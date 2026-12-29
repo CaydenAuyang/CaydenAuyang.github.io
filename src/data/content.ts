@@ -30,7 +30,6 @@ export const meta = {
     text: 'Cayden Auyang, Pomfret School Class of 2027. I study how institutions hear the people they serve, and build tools that help them do it.',
     source: 'POSTER; CEX; CLUB',
   } satisfies Line,
-  figureAlt: 'Cayden, drawn in points of light above the Hong Kong skyline.',
 };
 
 // ---- Title colors -----------------------------------------------------------------------------
@@ -187,18 +186,17 @@ export const intro = {
 
 // ---- 2. Where it started -----------------------------------------------------------------------
 
-// Where it started (Nov 1 2026): replaces the Previously / Edits / Now question. A short opening in
-// Cayden's words, then a dated list in time order. The list states what happened and when; it makes
-// no claims about what caused what, except where a source says so.
+// Where it started (Nov 1 2026; rebuilt Dec 29 2026). A short opening in Cayden's words, then one
+// line per year. The opening's first sentence is set large and lights up word by word; the rest
+// follows in body text. The years roll like an odometer (Origins.astro).
 //
-// Since Nov 7 the list is drawn as two lines of light (StartPanel.astro), each starting at the
-// place the rest grew from: the AI Simply line (window) and the Wisers line (cool). Every step is a
-// stop on one of them. Only sourced links put a step on a line: the club grew out of AI Simply
-// (aisimply.co About, "AI Simply also led to the Civic AI Club"), Civic Exchange
-// started as an AI Simply client (its step), and OurCityHealth started at Wisers (wisers.summers
-// 2024, "which is where the OurCityHealth idea started").
-export type OriginLine = 'ais' | 'wisers';
-export type OriginStep = Line & { when: string; line: OriginLine };
+// Dec 29 2026: down from seven dated steps to one per year, to keep the section light. The four that left are all told in full further
+// down: both Wisers summers (Experience, wisers.summers), OurCityHealth (Work) and the club's tools
+// (Work, Civic AI Club). Dec 29 2026, from Cayden: 2025 adds the club's 10+ cases and 2026 says the
+// work was delivered for Civic Exchange.
+export interface OriginYear extends Line {
+  year: string;
+}
 
 export const mission = {
   heading: 'Where it started',
@@ -206,40 +204,23 @@ export const mission = {
     text: "I've always loved tech for what it can do for people. As a kid I volunteered at a children's charity in Hong Kong, teaching English through magic. Later I built them an automation. That started AI Simply, which led to the Civic AI Club. I've been hooked on building ever since, one project after another.",
     source: 'Cayden, Nov 20 2026 (volunteering there as a kid, teaching English through magic; tech to help people; AI Simply connected to the club; a love of building that led to many projects), smoothed by Claude; the automation: aisimply.co How it started; AI Simply to the club: aisimply.co About',
   } satisfies Line,
-  steps: [
+  years: [
     {
-      when: '2024',
+      year: '2024',
       text: 'AI Simply: first client solution delivered',
       source: 'Cayden, Nov 7 2026; aisimply.co case study (Changing Young Lives Foundation), Jul 5 2024',
-      line: 'ais',
     },
     {
-      when: 'Summer 2024',
-      text: 'Wisers: thousands of RedNote posts turned into brand analysis',
-      source: 'content.ts wisers.summers 2024; CV, Oct 21 2026',
-      line: 'wisers',
-    },
-    { when: 'November 2024', text: 'Started OurCityHealth', source: 'OCH §1, CV; on the Wisers line: wisers.summers 2024', line: 'wisers' },
-    {
-      when: 'Summer 2025',
-      text: "Wisers: a prototype agent that reads a computer's screen",
-      source: 'OCH §3, GUI; screen-parsing-gui-agent README',
-      line: 'wisers',
+      year: '2025',
+      text: 'Founded the Civic AI Club at Pomfret: 10+ cases',
+      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); case count: Cayden, Dec 29 2026 (10+)',
     },
     {
-      when: 'Fall 2025',
-      text: 'Founded the Civic AI Club at Pomfret',
-      source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); on the AI Simply line: aisimply.co About',
-      line: 'ais',
+      year: '2026',
+      text: 'AI adoption work delivered for Civic Exchange',
+      source: 'Cayden, Dec 29 2026 (delivered for Civic Exchange); aisimply.co case study, Aug 31 2026; Experience: Civic Exchange',
     },
-    {
-      when: 'Summer 2026',
-      text: 'Civic Exchange, which started as an AI Simply client',
-      source: 'Common App Additional Information; aisimply.co case study, Aug 31 2026',
-      line: 'ais',
-    },
-    { when: 'October 2026', text: 'Several club tools delivered', source: 'Cayden, Nov 7 2026; civicaiclub numbers.json, Oct 30 2026', line: 'ais' },
-  ] satisfies OriginStep[] as OriginStep[],
+  ] satisfies OriginYear[] as OriginYear[],
 };
 
 // ---- 3. Experience -----------------------------------------------------------------------------
@@ -583,10 +564,10 @@ export const work = {
       role: { text: 'Founder and president, Pomfret School', source: 'CLUB §2' },
       lead: { text: 'School offices bring us a problem. Students build the tool and hand it over.', source: 'CLUB §8, CTX' },
       facts: [
-        { text: '40+ members, 8 cases this year', source: 'CLUB §2; CLUB §1, §4; civicaiclub numbers.json, Oct 30 2026' },
+        { text: '40+ members, 9 faculty cases and 2 external clients', source: 'CLUB §2; case count: Cayden, Dec 29 2026 (9 and 2 external)' },
         {
-          text: '3 tools delivered in October',
-          source: 'civicaiclub numbers.json tools-delivered (AutoPlanner, Music Studio, Project: Pomfret sorting), Oct 30 2026',
+          text: '4 tools delivered',
+          source: 'Cayden, Dec 29 2026 (yes to 4); cases A, B, F, G delivered: Cayden, Dec 11 2026',
         },
         { text: 'Student teams working with 3 local organizations', source: 'Common App activity 1 ("3 community clients"); civicaiclub clients.json' },
       ],
@@ -598,10 +579,10 @@ export const work = {
         {
           list: [
             { text: '40+ members.', source: 'CLUB §2' },
-            { text: 'Eight cases this school year, each for a different school office.', source: 'CLUB §1, §4' },
+            { text: 'Nine faculty cases this school year across eight departments, plus two for external clients.', source: 'Cayden, Dec 29 2026 (9 and 2 external); 8 departments: Cayden, Dec 14 2026' },
             {
-              text: 'Three tools delivered in October: a weekly planner for the CLC Supported Study Hall, a lesson and booking portal for the Music Department, and a group sorter for Project: Pomfret.',
-              source: 'CLUB §4 A, B; civicaiclub cases a, b, f',
+              text: 'Four tools delivered: a weekly planner for the CLC Supported Study Hall, a lesson and booking portal for the Music Department, a group sorter for Project: Pomfret, and a seating and waiter planner for seated meals.',
+              source: 'CLUB §4 A, B; civicaiclub cases a, b, f; case G (seated meals, delivered): Cayden, Dec 11 2026',
             },
             {
               text: 'We reached out to more than 50 local organizations. Seven said they were interested, and student teams are working with three of them.',

@@ -78,8 +78,8 @@ async function boot() {
       ? await (await loadSignal).createSignal({
           world,
           motion,
-          // The video-built figure: figure-{hi|lo|phone}.json and .bin in this folder (spec v3).
-          figureUrl: '/figure',
+          // No figure since Dec 29 2026: the hero is the name, the sky and its lanterns, so the
+          // figure's file isn't downloaded (the lab pages still load it).
         })
       : null;
     tl?.attach(world, signal);

@@ -201,6 +201,17 @@ async function loadFigure(url: string, count: number, tier: string): Promise<Fig
   return { meta, count: n, position, normal, brightness: new Uint8Array(buf, 9 * n, n) };
 }
 
+/** A figure of N dots all at the bust's base, dark: for pages that never show target B. */
+function emptyFigure(n: number): FigureData {
+  return {
+    meta: { file: '', count: n, posScale: 1, yChin: 0.6, yNeckBase: 0.45, torsoYawRatio: 0.85 },
+    count: n,
+    position: new Float32Array(3 * n),
+    normal: new Float32Array(3 * n),
+    brightness: new Uint8Array(n),
+  };
+}
+
 // ---- Small helpers -----------------------------------------------------------------------------
 
 function rng(seed: number) {
@@ -270,7 +281,9 @@ export async function createSignal(opts: SignalOptions): Promise<SignalDebug> {
   const lm = world.landmarks;
 
   // Windows first (sync), while the figure downloads.
-  const figurePromise = loadFigure(opts.figureUrl, N, world.tier.tier);
+  // No figureUrl (the home page since Dec 29 2026, which no longer shows the figure): a flat stand-in
+  // of the right size, so target B still builds but nothing is downloaded for it.
+  const figurePromise = opts.figureUrl ? loadFigure(opts.figureUrl, N, world.tier.tier) : Promise.resolve(emptyFigure(N));
   let liftRank = LIFT_RANK;
   let win: LitWindowSamples = world.sampleLitWindows(N, liftRank);
   while (win.count * MAX_PER_WINDOW < N && liftRank < MAX_LIFT_RANK) {

@@ -24,7 +24,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { FIGURE_ANCHOR, HERO_FRAMING, usePhoneLayout, wisersBox, type SceneKey, type Signal, type Target, type World } from './contract';
+import { wisersBox, type SceneKey, type Signal, type Target, type World } from './contract';
 import { layoutMode, onLayoutChange, pinning, type LayoutMode } from './layout';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -55,11 +55,11 @@ interface Beat {
   start?: string;
   /**
    * The picture this scene ends on leaves as the next section's first block rises toward it, never
-   * later than its own morph says (figureClear and agentClear below): the hero's figure before the
-   * intro module, the screen agent before SELECTED WORK. It leaves by this scene's own morph when
-   * that starts from it, otherwise into the next scene's picture.
+   * later than its own morph says (agentClear below): the screen agent before SELECTED WORK. It
+   * leaves by this scene's own morph when that starts from it, otherwise into the next scene's
+   * picture.
    */
-  clear?: 'figure' | 'agent';
+  clear?: 'agent';
 }
 
 /** A scene's row in the table: the element it lives on, its beat, and what changes by layout or mode. */
@@ -81,17 +81,17 @@ type SceneName = 'hero' | 'intro' | 'mission' | 'experience' | 'wisers' | 'wiser
 /** The highlight's default fade: in from 5% to 30% of the scene, out from 75% to 97%. */
 const LIGHT: [number, number, number, number] = [0.05, 0.3, 0.75, 0.97];
 /** The picture each clearance takes away. */
-const LEAVING: Record<NonNullable<Beat['clear']>, Target> = { figure: 'B', agent: 'G' };
+const LEAVING: Record<NonNullable<Beat['clear']>, Target> = { agent: 'G' };
 
 const BEATS: Record<SceneName, Row> = {
-  hero: { el: '[data-scene="hero"]', key: 'hero', arrive: 0, morph: { hold: 'B' }, clear: 'figure' },
-  // The intro module (V4 sections 2 and 6), on the G floor. The camera holds on the hero view and
-  // the figure goes back into the city before the module's words come up (the figure's clearance),
-  // so the card and the logos sit on dark sky over the city band, the way the hero text does.
-  // (Kept at the Mission view instead, the skyline sat behind the card and the landed current
-  // under the logo strip.) Its CSS holds it still for 40vh in the pin layout, so the phone unfolds
-  // in view.
-  intro: { el: '[data-scene="intro"]', key: 'hero', arrive: 0, morph: { from: 'B', to: 'A', over: [0, 0.5] }, clear: 'figure' },
+  // The hero (Dec 29 2026): no figure any more. The signal's points stay in the city's windows
+  // (target A, invisible), so the sky over the name is the night itself, with the hero's lanterns.
+  hero: { el: '[data-scene="hero"]', key: 'hero', arrive: 0, morph: { hold: 'A' } },
+  // The intro module (V4 sections 2 and 6), on the G floor. The camera holds on the hero view, so
+  // the card and the logos sit on dark sky over the city band, the way the hero text does. (Kept
+  // at the Mission view instead, the skyline sat behind the card and the landed current under the
+  // logo strip.) Its CSS holds it still for 40vh in the pin layout, so the phone unfolds in view.
+  intro: { el: '[data-scene="intro"]', key: 'hero', arrive: 0, morph: { hold: 'A' } },
   // The Mission: the city's light gathers into the current over the water while the camera dollies
   // forward and down to it. Held (wide) and on short, the scene starts as the Mission enters the
   // window (held, as the intro module lets go), so the camera arrives with the current, whole by
@@ -601,49 +601,9 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
     markWisers();
   }
 
-  // In the stack layout the hero text sits under the figure, so it fades out as it scrolls up
-  // toward it, gone by the time the top of the text's box reaches the drawn figure's bottom edge
-  // (the glyphs start lower still, so they never touch it while visible). Snapshot too, between
-  // its poster frames.
-  const heroText = document.querySelector<HTMLElement>('.hero__text');
-  const heroFigure = document.querySelector<HTMLElement>('.hero__figure');
-  const heroSection = document.querySelector<HTMLElement>(BEATS.hero.el);
-  /** The drawn figure's bottom edge in viewport px, once the signal is attached (null: not showing). */
-  let figureBottom: (() => number | null) | null = null;
-  if (heroText && heroFigure && heroSection) {
-    let textTop = 0;
-    let boxBottom = 0;
-    const measure = () => {
-      textTop = heroText.getBoundingClientRect().top + window.scrollY;
-      boxBottom = heroFigure.getBoundingClientRect().bottom + window.scrollY;
-    };
-    measure();
-    const fade = (self: ScrollTrigger) => {
-      if (mode.layout !== 'stack') {
-        heroText.style.opacity = '';
-        return;
-      }
-      const distance = Math.max(24, textTop - (figureBottom?.() ?? boxBottom));
-      heroText.style.opacity = String((1 - clamp01((self.scroll() - self.start) / distance)) ** 2);
-    };
-    ScrollTrigger.create({
-      trigger: heroSection,
-      start: 'top top',
-      end: '+=400',
-      // Also on a refresh: a print laid out at a portrait page width switches to the stack layout
-      // and back, and the text stayed faded on screen until the next scroll.
-      onRefresh: (self) => {
-        measure();
-        fade(self);
-      },
-      onUpdate: fade,
-    });
-  }
-
   /**
-   * Titles and the intro module never cross a drawn picture (spec section 3, V4 section 6). The
-   * figure and the screen agent sit where the next section's first block arrives (the intro
-   * module, SELECTED WORK), so they leave over a stretch of scroll measured from that block rather
+   * Titles never cross a drawn picture (spec section 3, V4 section 6). The screen agent sits where
+   * the next section's first block arrives (SELECTED WORK), so they leave over a stretch of scroll measured from that block rather
    * than from the scene, and their morphs are always at least this far along. Reduced motion and
    * snapshot cut the picture late in the stretch (CLEAR_CUT), the camera with it where the next
    * scene has its own view. Selectors are tried in order and the first that matches anything
@@ -654,11 +614,6 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
   const CLEAR_CUT = 0.9;
   const matching = (selectors: string[]) => selectors.map((s) => Array.from(document.querySelectorAll<HTMLElement>(s))).find((list) => list.length > 0) ?? [];
   const topOf = (blocks: HTMLElement[]) => Math.min(...blocks.map(pageTop));
-  const anchorBottom = () => {
-    const { width, height } = view();
-    const a = usePhoneLayout(width, height) ? FIGURE_ANCHOR.phone : FIGURE_ANCHOR.desktop;
-    return a.y + a.height / 2;
-  };
 
   /** The screen agent leaves from SELECTED WORK entering the window to its reaching the agent's bottom edge, less a gap (G into A). */
   const agentClear = (() => {
@@ -679,59 +634,7 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
     return (y: number) => (found ? span(y, from, to) : 0);
   })();
 
-  /**
-   * The figure goes back into the city before the intro module arrives (B into A). Its points
-   * stream down from the figure to the windows along the bottom of the hero view, through the
-   * part of the window the module rises into, so the module's words are still below that view's
-   * waterline when the last of them land (measured: while they streamed through the card, its
-   * lines fell to 1.1:1). Before then the figure itself is gone (half way through its morph) by
-   * the time the module's phone or card reaches its bottom edge. The dissolve takes up to
-   * FIGURE_LEAVE of a window height of scroll, as much as the page leaves room for (on desktop it
-   * starts with the first scroll); in the stack layout it waits for the hero text under the figure
-   * to fade, so the points never stream through the name.
-   */
-  const FIGURE_LEAVE = 0.6;
-  /** Room between the waterline and the words' first line when the last point lands. */
-  const LAND_GAP = 8;
-  const figureClear = (() => {
-    // Without the module, the Mission's title (or its panel) is the first block it must clear.
-    const words = ['[data-scene="intro"] [data-card] > *, [data-scene="intro"] [data-logos] p', '#mission-title', '#mission-panel'];
-    const blocks = ['[data-scene="intro"] [data-phone], [data-scene="intro"] [data-intro-phone], [data-scene="intro"] [data-card]', '#mission-title', '#mission-panel'];
-    let found = false;
-    let from = 0;
-    let to = 1;
-    let stack = false;
-    // With motion the leave is eased over its stretch (s). Beside the hero text (wide, short) it
-    // eases in: the shoulders, which leave first, barely move while the text is still low enough
-    // to be in their way down, and the figure holds longer before it breaks up. On stack the name
-    // has faded before it starts and the module's phone rises under it, so it eases out: most of
-    // the stream is down before the phone opens, which unfolds over clear sky.
-    const ease = (s: number) => (!motion ? s : stack ? 1 - (1 - s) * (1 - s) : s * s);
-    /** The share of the stretch at which the morph is half done (the figure is gone). */
-    const goneAt = () => (!motion ? 1 : stack ? 1 - Math.SQRT1_2 : Math.SQRT1_2);
-    const measure = () => {
-      const text = matching(words);
-      const any = matching(blocks);
-      found = text.length > 0 && any.length > 0;
-      if (!found) return;
-      const { width, height: H } = view();
-      const phone = usePhoneLayout(width, H);
-      const waterline = (phone ? HERO_FRAMING.phone : HERO_FRAMING.desktop).horizon;
-      const landed = topOf(text) - waterline * H - LAND_GAP;
-      const gone = topOf(any) - anchorBottom() * H - CLEAR_GAP;
-      const heroText = document.querySelector<HTMLElement>('.hero__text');
-      stack = mode.layout === 'stack';
-      const after = stack && heroText ? Math.max(0, pageTop(heroText) - anchorBottom() * H) : 0;
-      from = Math.max(after, landed - FIGURE_LEAVE * H);
-      // Gone (t 0.5) at `gone` at the latest. Cut (reduced motion, snapshot), nothing streams
-      // anywhere: it only has to be gone.
-      to = Math.max(from + 1, Math.min(landed, from + (gone - from) / goneAt()));
-    };
-    measure();
-    ScrollTrigger.addEventListener('refresh', measure);
-    return (y: number) => (found ? ease(span(y, from, to)) : 0);
-  })();
-  const clearances = { figure: figureClear, agent: agentClear };
+  const clearances = { agent: agentClear };
 
   /**
    * The scene the viewport is in (the last one whose start we have passed) and how far through it
@@ -761,10 +664,6 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
 
   // ---- World half ----
   function attach(world: World, signal: Signal | null) {
-    figureBottom = () => {
-      const box = signal?.figureBox();
-      return box ? box.y1 * view().height : null;
-    };
     const keys = world.cameraKeys;
     const cutting = !motion; // reduced motion and snapshot cut to keys
     const missionPanel = document.querySelector<HTMLElement>('#mission-panel');
@@ -779,14 +678,14 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
       world.setFrozen(true);
     }
 
-    // Intro: sky, windows waking, then a tenth of the lit windows streaming up into the figure.
-    const intro = { sky: motion ? 0 : 1, wake: motion ? 0 : 1, lift: motion ? 0 : 1 };
+    // Intro: the sky, then the windows waking left to right. (Until Dec 29 2026 a tenth of the lit
+    // windows then streamed up into the figure.)
+    const intro = { sky: motion ? 0 : 1, wake: motion ? 0 : 1 };
     let introRunning = motion && !introSkipped && window.scrollY < 4;
     const introTl = gsap.timeline({ paused: true, onComplete: () => (introRunning = false) });
     introTl
       .to(intro, { sky: 1, duration: 0.7, ease: 'none' }, 0)
-      .to(intro, { wake: 1, duration: 1.6, ease: 'power2.inOut' }, 0.3)
-      .to(intro, { lift: 1, duration: 1.8, ease: 'power2.inOut' }, 1.6); // done by 3.4 s
+      .to(intro, { wake: 1, duration: 1.6, ease: 'power2.inOut' }, 0.3); // done by 1.9 s
     const finishIntro = () => {
       introTl.progress(1);
       introRunning = false;
@@ -851,12 +750,11 @@ export function createTimeline({ motion, snapshot }: TimelineOptions): Timeline 
 
       if (introRunning && name === 'hero') {
         world.setIntro({ sky: intro.sky, wake: intro.wake });
-        signal?.setMorph('A', 'B', intro.lift);
+        signal?.setMorph('A', 'A', 1);
         return;
       }
       world.setIntro({ sky: 1, wake: 1 });
       if ('hold' in beat.morph) {
-        // The hero's figure starts leaving once the intro module is on its way up.
         if (clear > 0 && leaveTo) signal?.setMorph(beat.morph.hold, leaveTo, clear);
         else signal?.setMorph(beat.morph.hold, beat.morph.hold, 1);
       } else if ('steps' in beat.morph) {
