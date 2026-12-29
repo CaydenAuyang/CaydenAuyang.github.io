@@ -25,6 +25,14 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
   const lines = Array.from(hero.querySelectorAll<HTMLElement>('[data-name-line]'));
   const fades = Array.from(hero.querySelectorAll<HTMLElement>('[data-hero-fade]'));
   const sky = hero.querySelector<HTMLElement>('[data-hero-sky]');
+  const text = hero.querySelector<HTMLElement>('.hero__text');
+
+  // Until the photo is here (or if it never comes) the lantern keeps its paper (.is-paper).
+  const photo = lamp.querySelector<HTMLImageElement>('.hero__lamp-photo');
+  const paper = () => frame?.classList.toggle('is-paper', !(photo?.complete && photo.naturalWidth > 0));
+  photo?.addEventListener('load', paper);
+  photo?.addEventListener('error', paper);
+  paper();
 
   // The lantern's resting place and size come from its CSS (Hero.astro) before it is armed.
   let rest = { x: 0, y: 0, w: 48, h: 61 };
@@ -59,6 +67,22 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     Object.assign(lamp.style, { left: `${o.x}px`, top: `${o.y}px`, width: `${o.w}px`, height: `${o.h}px` });
   };
 
+  /**
+   * How far a half of the name moves aside, in % of its own width: 42, or as much more as it takes
+   * to clear the opened lantern where the name doesn't fill the width (phones sideways, very wide
+   * windows). Offsets, not boxes: they don't count the transform it already has.
+   */
+  const aside = (i: 0 | 1) => {
+    const line = lines[i];
+    if (!line?.offsetWidth) return 0;
+    if (html.dataset.layout === 'stack') return i ? 64 : -64;
+    const left = (text?.offsetLeft ?? 0) + line.offsetLeft;
+    const { x, w } = geo.o;
+    const clear = i ? x + w + 24 - left : left + line.offsetWidth + 24 - x;
+    const percent = Math.max(42, (100 * clear) / line.offsetWidth);
+    return i ? percent : -percent;
+  };
+
   hero.classList.add('is-armed');
   layout();
 
@@ -67,13 +91,13 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: 'bottom bottom',
+      // As long as the stage holds: it can be taller than the window (Hero.astro, stack).
+      end: () => `+=${hero.offsetHeight - stage.offsetHeight}`,
       scrub: 0.8,
       invalidateOnRefresh: true,
       onRefreshInit: layout,
     },
   });
-  const stack = () => html.dataset.layout === 'stack';
   tl.fromTo(
     lamp,
     { x: () => geo.x0, y: () => geo.y0, scale: () => geo.scale },
@@ -88,8 +112,8 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     .fromTo(frame, { boxShadow: '0 0 0 1px rgba(255,196,120,0.55), 0 0 40px 6px rgba(255,150,60,0.4)' }, { boxShadow: '0 0 0 1px rgba(255,196,120,0.4), 0 0 90px 10px rgba(255,140,50,0.28)', duration: 0.5 }, 0.3)
     // The name parts to the sides, clear of the opened lantern; the lines go first.
     .to(fades, { opacity: 0, y: -24, duration: 0.18, stagger: 0.04 }, 0)
-    .fromTo(lines[0] ?? {}, { xPercent: 0 }, { xPercent: () => (stack() ? -64 : -42), duration: 0.6, ease: 'power2.inOut' }, 0.04)
-    .fromTo(lines[1] ?? {}, { xPercent: 0 }, { xPercent: () => (stack() ? 64 : 42), duration: 0.6, ease: 'power2.inOut' }, 0.04)
+    .fromTo(lines[0] ?? {}, { xPercent: 0 }, { xPercent: () => aside(0), duration: 0.6, ease: 'power2.inOut' }, 0.04)
+    .fromTo(lines[1] ?? {}, { xPercent: 0 }, { xPercent: () => aside(1), duration: 0.6, ease: 'power2.inOut' }, 0.04)
     // The lanterns drift up a little as the camera seems to rise with them.
     .fromTo(sky ?? {}, { yPercent: 0 }, { yPercent: -10, duration: 1 }, 0)
     // Hold the opened photo for the last stretch.

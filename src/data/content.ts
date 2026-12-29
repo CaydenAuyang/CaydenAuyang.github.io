@@ -190,8 +190,7 @@ export const intro = {
 // line per year. The opening's first sentence is set large and lights up word by word; the rest
 // follows in body text. The years roll like an odometer (Origins.astro).
 //
-// Dec 29 2026: down from seven dated steps to one per year, so the section isn't info-dense
-// (Cayden: "i dont want it to be too info-dense"). The four that left are all told in full further
+// Dec 29 2026: down from seven dated steps to one per year, to keep the section light. The four that left are all told in full further
 // down: both Wisers summers (Experience, wisers.summers), OurCityHealth (Work) and the club's tools
 // (Work, Civic AI Club). Each year keeps the wording and source it had as a step.
 export interface OriginYear extends Line {

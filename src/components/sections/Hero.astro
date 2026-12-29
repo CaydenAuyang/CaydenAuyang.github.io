@@ -290,6 +290,13 @@ const vars = [
   .hero:global(.is-armed) {
     height: calc(220 * var(--svh));
   }
+  /* The stage is never under 520px tall there, so on a small phone held sideways the hold is
+     counted from the stage, not the window: otherwise it let go before the lantern had opened. */
+  @media (--stack) {
+    .hero:global(.is-armed) {
+      height: calc(max(100 * var(--svh), 520px) + 120 * var(--svh));
+    }
+  }
   .hero__stage {
     position: sticky;
     top: 0;
@@ -309,6 +316,35 @@ const vars = [
     }
     .hero__stage {
       position: relative;
+    }
+    /* Printed part way through the hold, the page still shows the hero closed: the scroll script's
+       inline places, sizes and opacities give way to the resting ones. */
+    .hero__lamp {
+      left: calc(68% - 24px) !important;
+      top: calc(20% - 30px) !important;
+      width: 48px !important;
+      height: 61px !important;
+      transform: none !important;
+    }
+    [data-name-line],
+    [data-hero-sky] {
+      transform: none !important;
+    }
+    [data-hero-fade],
+    [data-lamp-glow],
+    [data-lamp-halo] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+  @media print {
+    @media (--short), (--wide) {
+      .hero__lamp {
+        left: calc(64% - 29px) !important;
+        top: calc(22% - 37px) !important;
+        width: 58px !important;
+        height: 74px !important;
+      }
     }
   }
 
@@ -492,6 +528,10 @@ const vars = [
       linear-gradient(to bottom, #b8361a 0%, #e0602a 48%, #f39445 100%);
     box-shadow: inset 0 0 0 0 rgb(70 20 8 / 0.75);
   }
+  /* No photo (not here yet, or it failed): the paper stays, so it never opens onto an empty frame. */
+  .hero__lamp-frame:global(.is-paper) .hero__lamp-glow {
+    opacity: 1 !important;
+  }
 
   /* ---- The text ----
      The name is the poster: CAYDEN in window light and AUYANG in cool light (content.ts
@@ -505,6 +545,13 @@ const vars = [
     display: flex;
     flex-direction: column;
     --w: calc(100vw - var(--gutter-l) - var(--gutter-r));
+  }
+  /* Very short windows (a laptop at 400% zoom): the skyline is too high for the text to sit above
+     it, so it starts under the header instead of behind it. Taller windows are unaffected. */
+  @media (--stack) {
+    .hero__text {
+      bottom: min(100% - var(--sky-top) * var(--world-h) + var(--space-3), 100% - var(--header-h, 64px) - 208px);
+    }
   }
   .hero__line {
     order: 0;
