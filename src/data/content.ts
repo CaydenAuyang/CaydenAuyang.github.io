@@ -192,7 +192,8 @@ export const intro = {
 //
 // Dec 29 2026: down from seven dated steps to one per year, to keep the section light. The four that left are all told in full further
 // down: both Wisers summers (Experience, wisers.summers), OurCityHealth (Work) and the club's tools
-// (Work, Civic AI Club). Each year keeps the wording and source it had as a step.
+// (Work, Civic AI Club). Dec 29 2026, from Cayden: 2025 adds the club's 10+ cases and 2026 says the
+// work was delivered for Civic Exchange.
 export interface OriginYear extends Line {
   year: string;
 }
