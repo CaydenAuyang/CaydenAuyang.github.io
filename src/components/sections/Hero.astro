@@ -156,7 +156,10 @@ const lanterns = (() => {
       const x = ((i + 0.15 + rnd() * 0.7) / depth.n) * 92 + 4;
       const size = depth.size[0] + rnd() * (depth.size[1] - depth.size[0]);
       const dur = depth.dur[0] + rnd() * (depth.dur[1] - depth.dur[0]);
-      const delay = -rnd() * dur;
+      // How far up its climb it is at load. Kept off the ends, so with motion off (where it stands
+      // still there, Hero.astro's .lantern transform) none sits on the skyline or the top edge.
+      const p = 0.12 + rnd() * 0.68;
+      const delay = -p * dur;
       const sway = 6 + rnd() * 14;
       const swayDur = 5 + rnd() * 5;
       const flicker = 1.6 + rnd() * 2.4;
@@ -167,6 +170,7 @@ const lanterns = (() => {
           `--s: ${size.toFixed(1)}px`,
           `--dur: ${dur.toFixed(1)}s`,
           `--delay: ${delay.toFixed(1)}s`,
+          `--p: ${p.toFixed(3)}`,
           `--sway: ${sway.toFixed(1)}px`,
           `--sway-dur: ${swayDur.toFixed(2)}s`,
           `--flicker: ${flicker.toFixed(2)}s`,
@@ -325,6 +329,10 @@ const vars = [
     width: var(--s);
     height: calc(var(--s) * 1.28);
     margin-left: calc(var(--s) / -2);
+    /* Where it stands when nothing moves (reduced motion, snapshot, print): part way up its climb,
+       the same place the moving one starts from at load. */
+    --climb: calc(var(--sky-top) * var(--world-h) * -1 - 140%);
+    transform: translate3d(calc(var(--drift) * var(--p)), calc(var(--climb) * var(--p)), 0) scale(calc(1 - 0.28 * var(--p)));
     animation: lantern-rise var(--dur) linear var(--delay) infinite;
     will-change: transform, opacity;
   }
@@ -365,7 +373,7 @@ const vars = [
       opacity: 1;
     }
     100% {
-      transform: translate3d(var(--drift), calc(var(--sky-top) * var(--world-h) * -1 - 140%), 0) scale(0.72);
+      transform: translate3d(var(--drift), var(--climb), 0) scale(0.72);
       opacity: 0;
     }
   }
