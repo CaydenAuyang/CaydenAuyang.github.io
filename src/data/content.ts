@@ -30,7 +30,6 @@ export const meta = {
     text: 'Cayden Auyang, Pomfret School Class of 2027. I study how institutions hear the people they serve, and build tools that help them do it.',
     source: 'POSTER; CEX; CLUB',
   } satisfies Line,
-  figureAlt: 'Cayden, drawn in points of light above the Hong Kong skyline.',
 };
 
 // ---- Title colors -----------------------------------------------------------------------------
@@ -187,18 +186,17 @@ export const intro = {
 
 // ---- 2. Where it started -----------------------------------------------------------------------
 
-// Where it started (Nov 1 2026): replaces the Previously / Edits / Now question. A short opening in
-// Cayden's words, then a dated list in time order. The list states what happened and when; it makes
-// no claims about what caused what, except where a source says so.
+// Where it started (Nov 1 2026; rebuilt Dec 29 2026). A short opening in Cayden's words, then one
+// line per year. The opening's first sentence is set large and lights up word by word; the rest
+// follows in body text. The years roll like an odometer (Origins.astro).
 //
-// Since Nov 7 the list is drawn as two lines of light (StartPanel.astro), each starting at the
-// place the rest grew from: the AI Simply line (window) and the Wisers line (cool). Every step is a
-// stop on one of them. Only sourced links put a step on a line: the club grew out of AI Simply
-// (aisimply.co About, "AI Simply also led to the Civic AI Club"), Civic Exchange
-// started as an AI Simply client (its step), and OurCityHealth started at Wisers (wisers.summers
-// 2024, "which is where the OurCityHealth idea started").
-export type OriginLine = 'ais' | 'wisers';
-export type OriginStep = Line & { when: string; line: OriginLine };
+// Dec 29 2026: down from seven dated steps to one per year, so the section isn't info-dense
+// (Cayden: "i dont want it to be too info-dense"). The four that left are all told in full further
+// down: both Wisers summers (Experience, wisers.summers), OurCityHealth (Work) and the club's tools
+// (Work, Civic AI Club). Each year keeps the wording and source it had as a step.
+export interface OriginYear extends Line {
+  year: string;
+}
 
 export const mission = {
   heading: 'Where it started',
@@ -206,40 +204,23 @@ export const mission = {
     text: "I've always loved tech for what it can do for people. As a kid I volunteered at a children's charity in Hong Kong, teaching English through magic. Later I built them an automation. That started AI Simply, which led to the Civic AI Club. I've been hooked on building ever since, one project after another.",
     source: 'Cayden, Nov 20 2026 (volunteering there as a kid, teaching English through magic; tech to help people; AI Simply connected to the club; a love of building that led to many projects), smoothed by Claude; the automation: aisimply.co How it started; AI Simply to the club: aisimply.co About',
   } satisfies Line,
-  steps: [
+  years: [
     {
-      when: '2024',
+      year: '2024',
       text: 'AI Simply: first client solution delivered',
       source: 'Cayden, Nov 7 2026; aisimply.co case study (Changing Young Lives Foundation), Jul 5 2024',
-      line: 'ais',
     },
     {
-      when: 'Summer 2024',
-      text: 'Wisers: thousands of RedNote posts turned into brand analysis',
-      source: 'content.ts wisers.summers 2024; CV, Oct 21 2026',
-      line: 'wisers',
-    },
-    { when: 'November 2024', text: 'Started OurCityHealth', source: 'OCH §1, CV; on the Wisers line: wisers.summers 2024', line: 'wisers' },
-    {
-      when: 'Summer 2025',
-      text: "Wisers: a prototype agent that reads a computer's screen",
-      source: 'OCH §3, GUI; screen-parsing-gui-agent README',
-      line: 'wisers',
-    },
-    {
-      when: 'Fall 2025',
+      year: '2025',
       text: 'Founded the Civic AI Club at Pomfret',
       source: 'CLUB §2; civic-ai-group notes (founded fall of junior year, 2025-26); on the AI Simply line: aisimply.co About',
-      line: 'ais',
     },
     {
-      when: 'Summer 2026',
+      year: '2026',
       text: 'Civic Exchange, which started as an AI Simply client',
       source: 'Common App Additional Information; aisimply.co case study, Aug 31 2026',
-      line: 'ais',
     },
-    { when: 'October 2026', text: 'Several club tools delivered', source: 'Cayden, Nov 7 2026; civicaiclub numbers.json, Oct 30 2026', line: 'ais' },
-  ] satisfies OriginStep[] as OriginStep[],
+  ] satisfies OriginYear[] as OriginYear[],
 };
 
 // ---- 3. Experience -----------------------------------------------------------------------------

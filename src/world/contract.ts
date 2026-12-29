@@ -264,7 +264,8 @@ export type Target = 'A' | 'B' | 'C' | 'D' | 'E' | 'F1' | 'F2' | 'G';
 export interface SignalOptions {
   world: World;
   motion: boolean; // false: morphs cut at their midpoint instead of flowing
-  figureUrl: string; // the folder holding the video-built figure (figure-{hi|lo|phone}.json and .bin); the signal picks the file by tier
+  /** The folder holding the video-built figure (figure-{hi|lo|phone}.json and .bin); the signal picks the file by tier. Leave it out on a page that never shows target B (the home page since Dec 29 2026): nothing is downloaded and B stays empty. */
+  figureUrl?: string;
 }
 
 export interface Signal {

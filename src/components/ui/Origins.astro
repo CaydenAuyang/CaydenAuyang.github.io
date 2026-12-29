@@ -1,0 +1,228 @@
+---
+// Origins.astro: Where it started's body (Dec 29 2026, replacing the glass panel with its two
+// lines of light). Over the night sky, no box:
+//
+//   - the opening's first sentence, large, in the display face. With motion on its words light up
+//     one after another as it scrolls through the window (src/scripts/origins.ts).
+//   - the rest of the opening, in body text.
+//   - the years, one line each. With motion on they become an odometer: the stage holds still
+//     (sticky, never a script pin) while "202" stays put and the last digit rolls 4, 5, 6, each
+//     year's line coming up as its digit lands.
+//
+// Without the script, under reduced motion and in snapshot, the same words are a plain list: each
+// year large, its line beside it, everything shown. The script only hides what it has armed.
+import type { Line, OriginYear } from '../../data/content';
+
+interface Props {
+  lead: Line;
+  years: OriginYear[];
+}
+const { lead, years } = Astro.props;
+
+const fail = (message: string): never => {
+  throw new Error(`Origins.astro: ${message}`);
+};
+
+// The first sentence and the rest, split at the first full stop followed by a space.
+const cut = lead.text.search(/\.\s/);
+if (cut < 0) fail('the opening (content.ts mission.lead) needs at least two sentences.');
+const say = lead.text.slice(0, cut + 1);
+const rest = lead.text.slice(cut + 2).trim();
+const words = say.split(/\s+/);
+
+// The odometer: the part every year shares stays still, the rest rolls. Years must be in order
+// and share their start (2024, 2025, 2026 share "202").
+if (years.length < 2) fail('the odometer needs at least two years.');
+let fixed = years[0].year;
+for (const y of years) while (!y.year.startsWith(fixed)) fixed = fixed.slice(0, -1);
+const rolls = years.map((y) => y.year.slice(fixed.length));
+if (!fixed || rolls.some((r) => !r)) fail(`the years (${years.map((y) => y.year).join(', ')}) need a shared start and a part that changes.`);
+---
+
+<div class="origins" id="mission-panel" data-origins style={`--n: ${years.length}`}>
+  <p class="origins__say scrim scrim--soft" data-say>
+    {words.map((w, i) => <span class="origins__w" style={`--i: ${i}`}>{w}</span>)}
+  </p>
+  {rest && <p class="origins__rest scrim">{rest}</p>}
+
+  <div class="origins__years" data-years>
+    <div class="origins__frame">
+      <p class="origins__odo" aria-hidden="true">
+        <span class="origins__fixed">{fixed}</span><span class="origins__roll"
+          ><span class="origins__digits" data-digits>{rolls.map((r) => <span>{r}</span>)}</span></span
+        >
+      </p>
+      <ol class="origins__list scrim">
+        {
+          years.map((y, i) => (
+            <li class="origins__step" data-step={i}>
+              <span class="origins__when">{y.year}</span>
+              <span class="origins__what">{y.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/origins';
+</script>
+
+<style>
+  @import '../../styles/media.css';
+
+  .origins {
+    position: relative;
+  }
+
+  /* The opening's first sentence: the poster line of the section. */
+  .origins__say {
+    max-width: 16em;
+    font-family: var(--font-display);
+    font-weight: var(--fw-display);
+    text-transform: uppercase;
+    font-size: clamp(34px, 4.6vw + 14px, 92px);
+    line-height: 0.95;
+    letter-spacing: 0;
+    color: var(--text);
+    text-shadow: var(--halo);
+    text-wrap: balance;
+  }
+  .origins__w {
+    display: inline-block;
+    margin-right: 0.22em;
+  }
+  /* Armed: the words wait dim and the script brings each up as the line scrolls by. */
+  :global(.is-armed) .origins__w {
+    opacity: var(--lit, 0.16);
+  }
+  .origins__rest {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-lead);
+    color: var(--c-body);
+  }
+
+  /* ---- The years ----
+     The plain list (no script, reduced motion, snapshot): each year large in the display face,
+     its line beside it. */
+  .origins__years {
+    margin-top: var(--space-6);
+  }
+  .origins__odo {
+    display: none;
+  }
+  .origins__list {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .origins__step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-4);
+  }
+  .origins__when {
+    font-family: var(--font-display);
+    font-weight: var(--fw-name);
+    font-size: clamp(56px, 6vw + 20px, 120px);
+    line-height: 0.9;
+    color: var(--window);
+  }
+  .origins__what {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-lead);
+    max-width: 30ch;
+  }
+
+  /* ---- Armed: the odometer ----
+     The years' block is a window taller for each year after the first, and its frame sticks to
+     the top of the window, so it holds while the digit rolls. */
+  :global(.is-armed) .origins__years {
+    height: calc((var(--n) * 70 + 30) * var(--svh));
+    margin-top: var(--space-5);
+  }
+  :global(.is-armed) .origins__frame {
+    position: sticky;
+    top: 0;
+    height: calc(100 * var(--svh));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  :global(.is-armed) .origins__odo {
+    display: flex;
+    font-family: var(--font-display);
+    font-weight: var(--fw-name);
+    font-size: min(38vw, 52 * var(--svh));
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-shadow: var(--halo);
+  }
+  .origins__fixed,
+  .origins__roll {
+    display: inline-block;
+    height: 1em;
+    overflow: hidden;
+  }
+  .origins__digits {
+    display: block;
+    color: var(--window);
+  }
+  .origins__digits > span {
+    display: block;
+    height: 1em;
+  }
+  /* The lines share one grid cell, so the list is as tall as the longest. */
+  :global(.is-armed) .origins__list {
+    display: grid;
+  }
+  :global(.is-armed) .origins__step {
+    grid-area: 1 / 1;
+    display: block;
+  }
+  :global(.is-armed) .origins__step + .origins__step {
+    opacity: 0;
+  }
+  :global(.is-armed) .origins__when {
+    /* The odometer shows the year; the line keeps it for screen readers. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(.is-armed) .origins__what {
+    font-size: clamp(18px, 0.9vw + 14px, 28px);
+    max-width: 26ch;
+  }
+  @media (--short), (--wide) {
+    :global(.is-armed) .origins__frame {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-6);
+    }
+    :global(.is-armed) .origins__odo {
+      font-size: min(30vw, 46 * var(--svh));
+    }
+    :global(.is-armed) .origins__list {
+      flex: 1;
+      max-width: 30ch;
+    }
+  }
+  @media print {
+    :global(.is-armed) .origins__years {
+      height: auto;
+    }
+  }
+</style>
