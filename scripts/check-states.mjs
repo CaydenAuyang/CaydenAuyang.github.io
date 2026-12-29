@@ -17,6 +17,11 @@
 //     load): the hero is one screen, and every word and every year of Where it started is shown
 //   - reduced motion and ?snapshot: the same, without scrolling to them
 //   - nothing inside Where it started is a landmark (a named <section> is a region)
+//   - from the Dec 29 2026 break pass: printing half way down shows the hero closed and every word
+//     and year; the opening's words have spaces between them (copying, find, search engines);
+//     with the photo missing the lantern keeps its paper; the opened lantern and the odometer stay
+//     on screen on small phones held sideways, and the name parts clear of the lantern on short
+//     and very wide windows; at 400% zoom the hero's line starts below the header
 // It exits with code 1 if anything fails.
 
 import { chromium } from 'playwright-core';
@@ -103,6 +108,8 @@ console.log('\nMotion on');
   );
   check(regions === 0, `no landmarks inside Where it started (found ${regions})`);
 
+  const said = await page.evaluate(() => document.querySelector('[data-say]').textContent.trim().replace(/\s+/g, ' '));
+  check(/^\S+( \S+){5,}$/.test(said), `the opening's words have spaces between them ("${said}")`);
   const before = await words(page);
   check(before.length > 0 && before.every((o) => o < 0.5), 'before the opening comes into view its words wait dim');
   const say = await page.evaluate(() => document.querySelector('[data-say]').getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2);
@@ -143,6 +150,80 @@ console.log('\nModule scripts never run');
   check(allShown(await words(page)), 'every word of the opening is shown');
   const ys = await years(page);
   check(ys.length === 3 && ys.every((y) => y.o === 1 && y.shown), `every year of Where it started is shown (${ys.map((y) => y.o).join(', ')})`);
+  await context.close();
+}
+
+// ---- Printing half way down (motion on) ----
+console.log('\nPrinting with motion on');
+{
+  const { context, page } = await open('/');
+  await page.waitForTimeout(2500);
+  for (const [where, y] of [
+    ['the top', () => 0],
+    ['the hero\'s hold', () => window.innerHeight],
+    ['the years', () => document.querySelector('[data-years]').getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.7],
+  ]) {
+    await scrollTo(page, await page.evaluate(y));
+    await page.emulateMedia({ media: 'print' });
+    await page.waitForTimeout(200);
+    const p = await page.evaluate(() => {
+      const el = (s) => document.querySelector(s);
+      const o = (s) => Number(getComputedStyle(el(s)).opacity);
+      return {
+        lamp: el('[data-hero-lamp]').getBoundingClientRect().width,
+        glow: o('[data-lamp-glow]'),
+        line: Math.min(o('.hero__line'), o('.hero__small')),
+        name: [...document.querySelectorAll('.hero__ch')].every((e) => e.getBoundingClientRect().left >= 0 && e.getBoundingClientRect().right <= window.innerWidth),
+        whens: [...document.querySelectorAll('.origins__when')].every((e) => e.getBoundingClientRect().width > 40),
+        tops: new Set([...document.querySelectorAll('.origins__step')].map((e) => Math.round(e.getBoundingClientRect().top))).size,
+      };
+    });
+    check(p.lamp < 100 && p.glow === 1 && p.line === 1 && p.name, `from ${where}: the hero prints closed, its name and lines whole (lantern ${Math.round(p.lamp)}px, paper ${p.glow}, lines ${p.line}, name inside ${p.name})`);
+    const ys = await years(page);
+    check(allShown(await words(page)) && ys.every((y) => y.o === 1) && p.whens && p.tops === 3, `from ${where}: every word and every year prints (${ys.map((y) => y.o).join(', ')})`);
+    await page.emulateMedia({ media: null });
+  }
+  await context.close();
+}
+
+// ---- The photo never arrives ----
+console.log('\nThe lantern photo is missing');
+{
+  const { context, page } = await open('/', {}, (page) => page.route(/cayden-vertical/, (route) => route.abort()));
+  await page.waitForTimeout(2500);
+  await scrollTo(page, 950);
+  const glow = await page.evaluate(() => Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity));
+  check(glow === 1, `the opened lantern keeps its paper instead of an empty frame (paper ${glow})`);
+  await context.close();
+}
+
+// ---- Awkward window sizes ----
+console.log('\nAwkward window sizes');
+const awkward = async ([width, height, clear]) => {
+  const { context, page } = await open('/', { viewport: { width, height } });
+  await page.waitForTimeout(2500);
+  await scrollTo(page, height * 1.2 - 5);
+  const r = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    return { lamp: box('[data-hero-lamp]').toJSON(), first: box('[data-name-line="0"]').right, second: box('[data-name-line="1"]').left, svh: window.innerHeight };
+  });
+  check(r.lamp.top >= 0 && r.lamp.bottom <= height, `${width} x ${height}: the opened lantern is whole on screen (${Math.round(r.lamp.top)} to ${Math.round(r.lamp.bottom)}px)`);
+  if (clear) check(r.first <= r.lamp.left && r.second >= r.lamp.right, `${width} x ${height}: the name is clear of it (${Math.round(r.first)} | ${Math.round(r.lamp.left)} to ${Math.round(r.lamp.right)} | ${Math.round(r.second)})`);
+  await scrollTo(page, await page.evaluate(() => document.querySelector('[data-years]').getBoundingClientRect().top + window.scrollY + 20));
+  const odo = await page.evaluate(() => [document.querySelector('.origins__odo').getBoundingClientRect().top, document.querySelector('.site-header').getBoundingClientRect().bottom]);
+  check(odo[0] >= odo[1], `${width} x ${height}: the odometer is below the header (${Math.round(odo[0])}px)`);
+  await context.close();
+};
+await Promise.all([
+  [667, 375, false],
+  [852, 393, true],
+  [2560, 1080, true],
+].map(awkward));
+{
+  const { context, page } = await open('/', { viewport: { width: 320, height: 256 }, reducedMotion: 'reduce' });
+  await page.waitForTimeout(1500);
+  const [line, header] = await page.evaluate(() => [document.querySelector('.hero__line').getBoundingClientRect().top, document.querySelector('.site-header').getBoundingClientRect().bottom]);
+  check(line >= header, `320 x 256 (400% zoom): the hero's line starts below the header (${Math.round(line)}px)`);
   await context.close();
 }
 

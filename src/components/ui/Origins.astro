@@ -41,7 +41,8 @@ if (!fixed || rolls.some((r) => !r)) fail(`the years (${years.map((y) => y.year)
 
 <div class="origins" id="mission-panel" data-origins style={`--n: ${years.length}`}>
   <p class="origins__say scrim scrim--soft" data-say>
-    {words.map((w, i) => <span class="origins__w" style={`--i: ${i}`}>{w}</span>)}
+    {/* A real space after each word: without it the sentence copies, and is indexed, as one word. */}
+    {words.map((w, i) => <><span class="origins__w" style={`--i: ${i}`}>{w}</span>{' '}</>)}
   </p>
   {rest && <p class="origins__rest scrim">{rest}</p>}
 
@@ -92,7 +93,8 @@ if (!fixed || rolls.some((r) => !r)) fail(`the years (${years.map((y) => y.year)
   }
   .origins__w {
     display: inline-block;
-    margin-right: 0.22em;
+    /* With the space itself (0.2em in Barlow Condensed), 0.22em between words. */
+    margin-right: 0.02em;
   }
   /* Armed: the words wait dim and the script brings each up as the line scrolls by. */
   :global(.is-armed) .origins__w {
@@ -220,9 +222,52 @@ if (!fixed || rolls.some((r) => !r)) fail(`the years (${years.map((y) => y.year)
       max-width: 30ch;
     }
   }
+  /* Small phones held sideways: the frame starts under the header, and the year gives it room. */
+  @media (max-width: 767px) and (max-height: 420px) {
+    :global(.is-armed) .origins__frame {
+      padding-top: var(--header-h, 64px);
+    }
+    :global(.is-armed) .origins__odo {
+      font-size: min(38vw, 40 * var(--svh));
+    }
+  }
+  /* On paper, the plain list again, wherever the page was scrolled to: every word lit, every year
+     with its line. (!important over the scroll script's inline opacities and transforms.) */
   @media print {
+    :global(.is-armed) .origins__w {
+      opacity: 1;
+    }
     :global(.is-armed) .origins__years {
       height: auto;
+    }
+    :global(.is-armed) .origins__frame {
+      position: static;
+      display: block;
+      height: auto;
+      padding-top: 0;
+    }
+    :global(.is-armed) .origins__odo {
+      display: none;
+    }
+    :global(.is-armed) .origins__list {
+      max-width: none;
+    }
+    :global(.is-armed) .origins__step {
+      grid-area: auto;
+      display: grid;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    :global(.is-armed) .origins__when {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+    :global(.is-armed) .origins__what {
+      font-size: var(--fs-lead);
+      max-width: 30ch;
     }
   }
 </style>

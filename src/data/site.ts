@@ -9,7 +9,7 @@ export const site = {
   themeColor: '#05070D',
   // The share image (1200 x 630) in public/.
   ogImage: '/og.png',
-  ogImageAlt: 'Cayden Auyang, with one line about his work, beside a figure of him drawn in points.',
+  ogImageAlt: 'Cayden Auyang, with one line about his work, over the Hong Kong skyline at night with paper lanterns rising.',
 };
 
 export const ui = {
