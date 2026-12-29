@@ -329,6 +329,10 @@ const vars = [
       height: 64px !important;
       transform: none !important;
     }
+    /* Paper drops every mask (base.css), so the photo would print as a square behind the lantern. */
+    .hero__lamp-frame {
+      opacity: 0 !important;
+    }
     [data-name-line],
     [data-hero-sky] {
       transform: none !important;
@@ -517,6 +521,9 @@ const vars = [
     mask: url('/world/lantern-mask.png') 0 0 / 100% 100% no-repeat;
     /* Safari masks a scaled box cleanly only once it has its own layer. */
     isolation: isolate;
+    /* Hidden while the lantern is closed, so the photo never rims the paper's soft edge or shows
+       before the paper has loaded. The script brings it up just as the paper starts to burn. */
+    opacity: 0;
   }
   .hero__lamp-photo {
     position: absolute;

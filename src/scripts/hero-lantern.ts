@@ -27,11 +27,17 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
   const sky = hero.querySelector<HTMLElement>('[data-hero-sky]');
   const text = hero.querySelector<HTMLElement>('.hero__text');
 
-  // Until the photo is here (or if it never comes) the lantern keeps its paper (.is-paper).
+  // Until the photo and the shape it shows through (the CSS mask: a mask that fails hides
+  // everything) are here, or if either never comes, the lantern keeps its paper (.is-paper).
   const photo = lamp.querySelector<HTMLImageElement>('.hero__lamp-photo');
-  const paper = () => frame?.classList.toggle('is-paper', !(photo?.complete && photo.naturalWidth > 0));
-  photo?.addEventListener('load', paper);
-  photo?.addEventListener('error', paper);
+  const shape = new Image();
+  const here = (img: HTMLImageElement | null) => !!img?.complete && img.naturalWidth > 0;
+  const paper = () => frame?.classList.toggle('is-paper', !(here(photo) && here(shape)));
+  for (const img of [photo, shape]) {
+    img?.addEventListener('load', paper);
+    img?.addEventListener('error', paper);
+  }
+  shape.src = '/world/lantern-mask.png';
   paper();
 
   // The lantern's resting place and size come from its CSS (Hero.astro) before it is armed.
@@ -107,6 +113,7 @@ if (hero && stage && lamp && html.classList.contains('js-intro')) {
     // The bob dies down as it opens, so the photo holds still.
     .fromTo(bob, { '--bob': '6%' }, { '--bob': '0.4%', duration: 0.5 }, 0.1)
     // The paper burns through to the photo from the flame up.
+    .fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.3)
     .fromTo(glow, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0.3)
     .fromTo(halo, { opacity: 1, scale: 1 }, { opacity: 0.55, scale: 0.72, duration: 0.5 }, 0.2)
     // The name parts to the sides, clear of the opened lantern; the lines go first.

@@ -94,13 +94,15 @@ console.log('\nMotion on');
   check(armed, 'the hero is armed (taller than the window, its stage held)');
   const closed = await page.evaluate(() => Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity));
   check(closed > 0.9, `at the top the lantern is closed (paper opacity ${closed})`);
+  const peek = await page.evaluate(() => Number(getComputedStyle(document.querySelector('.hero__lamp-frame')).opacity));
+  check(peek === 0, `and no photo shows round the paper's edge (photo ${peek})`);
   const hold = await page.evaluate(() => document.querySelector('#hero').offsetHeight - window.innerHeight);
   await scrollTo(page, hold * 0.9);
   const lamp = await page.evaluate(() => {
     const r = document.querySelector('[data-hero-lamp]').getBoundingClientRect();
-    return { glow: Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity), h: r.height / window.innerHeight, top: r.top };
+    return { glow: Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity), photo: Number(getComputedStyle(document.querySelector('.hero__lamp-frame')).opacity), h: r.height / window.innerHeight, top: r.top };
   });
-  check(lamp.glow < 0.05 && lamp.h > 0.5, `near the end of the hold the lantern is open (paper ${lamp.glow.toFixed(2)}, ${Math.round(lamp.h * 100)}% of the window tall)`);
+  check(lamp.glow < 0.05 && lamp.photo === 1 && lamp.h > 0.5, `near the end of the hold the lantern is open (paper ${lamp.glow.toFixed(2)}, ${Math.round(lamp.h * 100)}% of the window tall)`);
   check(lamp.top > 0, `and it is still on screen, not scrolled away (top ${Math.round(lamp.top)}px)`);
 
   const regions = await page.evaluate(
@@ -172,13 +174,14 @@ console.log('\nPrinting with motion on');
       return {
         lamp: el('[data-hero-lamp]').getBoundingClientRect().width,
         glow: o('[data-lamp-glow]'),
+        photo: o('.hero__lamp-frame'),
         line: Math.min(o('.hero__line'), o('.hero__small')),
         name: [...document.querySelectorAll('.hero__ch')].every((e) => e.getBoundingClientRect().left >= 0 && e.getBoundingClientRect().right <= window.innerWidth),
         whens: [...document.querySelectorAll('.origins__when')].every((e) => e.getBoundingClientRect().width > 40),
         tops: new Set([...document.querySelectorAll('.origins__step')].map((e) => Math.round(e.getBoundingClientRect().top))).size,
       };
     });
-    check(p.lamp < 100 && p.glow === 1 && p.line === 1 && p.name, `from ${where}: the hero prints closed, its name and lines whole (lantern ${Math.round(p.lamp)}px, paper ${p.glow}, lines ${p.line}, name inside ${p.name})`);
+    check(p.lamp < 100 && p.glow === 1 && p.photo === 0 && p.line === 1 && p.name, `from ${where}: the hero prints closed, its name and lines whole (lantern ${Math.round(p.lamp)}px, paper ${p.glow}, photo ${p.photo}, lines ${p.line}, name inside ${p.name})`);
     const ys = await years(page);
     check(allShown(await words(page)) && ys.every((y) => y.o === 1) && p.whens && p.tops === 3, `from ${where}: every word and every year prints (${ys.map((y) => y.o).join(', ')})`);
     await page.emulateMedia({ media: null });
@@ -186,16 +189,21 @@ console.log('\nPrinting with motion on');
   await context.close();
 }
 
-// ---- The photo never arrives ----
-console.log('\nThe lantern photo is missing');
-{
-  const { context, page } = await open('/', {}, (page) => page.route(/cayden-vertical/, (route) => route.abort()));
-  await page.waitForTimeout(2500);
-  await scrollTo(page, 950);
-  const glow = await page.evaluate(() => Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity));
-  check(glow === 1, `the opened lantern keeps its paper instead of an empty frame (paper ${glow})`);
-  await context.close();
-}
+// ---- The photo, or the shape it shows through, never arrives ----
+console.log('\nThe lantern photo or its shape is missing');
+await Promise.all(
+  [
+    ['photo', /cayden-vertical/],
+    ['shape (lantern-mask.png)', /lantern-mask/],
+  ].map(async ([what, files]) => {
+    const { context, page } = await open('/', {}, (page) => page.route(files, (route) => route.abort()));
+    await page.waitForTimeout(2500);
+    await scrollTo(page, 950);
+    const glow = await page.evaluate(() => Number(getComputedStyle(document.querySelector('[data-lamp-glow]')).opacity));
+    check(glow === 1, `no ${what}: the opened lantern keeps its paper instead of opening onto nothing (paper ${glow})`);
+    await context.close();
+  }),
+);
 
 // ---- Awkward window sizes ----
 console.log('\nAwkward window sizes');
